@@ -19,36 +19,45 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8765"))
-APP_VERSION = "2.13.0"
-USER_AGENT = "sukaX/2.13 (public-records lookup)"
+APP_VERSION = "2.14.0"
+USER_AGENT = "sukaX/2.14 (public-records lookup)"
 LOCAL_PART_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$")
 
 DNS_CACHE: dict[tuple[str, str], tuple[float, dict]] = {}
 DNS_CACHE_LOCK = threading.Lock()
-DNS_CACHE_MAX_ENTRIES = 4096
+DNS_CACHE_MAX_ENTRIES = 8192
 
 RATE_LIMIT_WINDOW_SEC = 60
-RATE_LIMIT_MAX_REQUESTS = 20
+RATE_LIMIT_MAX_REQUESTS = 25
 RATE_LIMIT_BUCKETS: dict[str, deque[float]] = {}
 RATE_LIMIT_LOCK = threading.Lock()
 
 COMMON_MAIL_PROVIDERS: dict[str, dict[str, str]] = {
-    "gmail.com": {"provider": "Google Workspace / Gmail", "category": "Genel E-posta", "notes": "Genişletilmiş seçicilerle DKIM ve SPF/DMARC kontrol edilir."},
+    "gmail.com": {"provider": "Google Workspace / Gmail", "category": "Genel E-posta", "notes": "Genişletilmiş seçicilerle DKIM, SPF, DMARC, MTA-STS ve TLS-RPT kontrol edilir."},
     "googlemail.com": {"provider": "Google Workspace / Gmail", "category": "Genel E-posta", "notes": "Gmail takma alan adı."},
     "outlook.com": {"provider": "Microsoft 365 / Outlook", "category": "Genel E-posta", "notes": "selector1 / selector2 DKIM ve SPF/DMARC kayıtları incelenir."},
     "hotmail.com": {"provider": "Microsoft 365 / Hotmail", "category": "Genel E-posta", "notes": "Microsoft tüketici posta altyapısı."},
     "live.com": {"provider": "Microsoft 365 / Live", "category": "Genel E-posta", "notes": "Microsoft tüketici posta altyapısı."},
+    "msn.com": {"provider": "Microsoft 365 / MSN", "category": "Genel E-posta", "notes": "Microsoft posta altyapısı."},
     "yahoo.com": {"provider": "Yahoo Mail", "category": "Genel E-posta", "notes": "Yahoo posta ve SPF/DMARC kayıtları incelenir."},
+    "ymail.com": {"provider": "Yahoo Mail", "category": "Genel E-posta", "notes": "Yahoo takma alan adı."},
     "icloud.com": {"provider": "Apple iCloud Mail", "category": "Genel E-posta", "notes": "Apple posta altyapısı."},
     "me.com": {"provider": "Apple iCloud Mail", "category": "Genel E-posta", "notes": "Apple posta takma alan adı."},
+    "mac.com": {"provider": "Apple iCloud Mail", "category": "Genel E-posta", "notes": "Eski Apple posta alan adı."},
     "proton.me": {"provider": "Proton Mail", "category": "Gizlilik Odaklı E-posta", "notes": "protonmail / protonmail2 / protonmail3 seçicileri kontrol edilir."},
     "protonmail.com": {"provider": "Proton Mail", "category": "Gizlilik Odaklı E-posta", "notes": "protonmail / protonmail2 / protonmail3 seçicileri kontrol edilir."},
+    "pm.me": {"provider": "Proton Mail", "category": "Gizlilik Odaklı E-posta", "notes": "Proton kısa alan adı."},
+    "tutanota.com": {"provider": "Tuta / Tutanota", "category": "Gizlilik Odaklı E-posta", "notes": "Tuta posta altyapısı."},
+    "tuta.com": {"provider": "Tuta / Tutanota", "category": "Gizlilik Odaklı E-posta", "notes": "Tuta posta altyapısı."},
     "yandex.com": {"provider": "Yandex Mail", "category": "Genel E-posta", "notes": "yandex seçicisi ve Yandex MX/SPF kayıtları incelenir."},
     "yandex.ru": {"provider": "Yandex Mail", "category": "Genel E-posta", "notes": "Yandex posta altyapısı."},
+    "yandex.com.tr": {"provider": "Yandex Mail TR", "category": "Genel E-posta", "notes": "Yandex Türkiye posta altyapısı."},
     "zoho.com": {"provider": "Zoho Mail", "category": "Kurumsal / Bulut E-posta", "notes": "zoho seçicisi ve Zoho kayıtları incelenir."},
     "fastmail.com": {"provider": "Fastmail", "category": "Özel / Gizlilik E-posta", "notes": "Fastmail DNS ve e-posta güvenliği kayıtları."},
     "gmx.com": {"provider": "GMX Mail", "category": "Genel E-posta", "notes": "GMX posta altyapısı."},
+    "gmx.de": {"provider": "GMX Mail DE", "category": "Genel E-posta", "notes": "GMX Almanya posta altyapısı."},
     "mail.ru": {"provider": "Mail.ru", "category": "Genel E-posta", "notes": "Mail.ru posta altyapısı."},
+    "aol.com": {"provider": "AOL Mail", "category": "Genel E-posta", "notes": "AOL posta altyapısı."},
 }
 
 COUNTRY_PREFIX_MAP: dict[str, tuple[str, str]] = {
@@ -131,9 +140,9 @@ def allow_request(client_ip: str) -> bool:
         if len(bucket) >= RATE_LIMIT_MAX_REQUESTS:
             return False
         bucket.append(now)
-        if len(RATE_LIMIT_BUCKETS) > 4096:
+        if len(RATE_LIMIT_BUCKETS) > 8192:
             stale_keys = [k for k, q in RATE_LIMIT_BUCKETS.items() if not q or q[-1] <= cutoff]
-            for k in stale_keys[:1024]:
+            for k in stale_keys[:2048]:
                 RATE_LIMIT_BUCKETS.pop(k, None)
         return True
 
@@ -210,6 +219,8 @@ def analyze_email_local_part(local: str, domain: str) -> dict:
         patterns.append("Rakam içeriyor")
     if re.fullmatch(r"[a-z]+\.[a-z]+", local.lower()):
         patterns.append("Ad.Soyad biçimi")
+    if re.fullmatch(r"[a-z]+[_-][a-z]+", local.lower()):
+        patterns.append("Ayraçlı kullanıcı adı")
     return {
         "local_part": local,
         "length": length,
@@ -271,7 +282,7 @@ def detect_local_phone_prefix(digits: str) -> dict:
     }
 
 
-def http_text(url: str, *, headers: dict[str, str] | None = None, timeout: int = 8, max_bytes: int = 1_500_000) -> str:
+def http_text(url: str, *, headers: dict[str, str] | None = None, timeout: int = 8, max_bytes: int = 2_000_000) -> str:
     request_headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     if headers:
         request_headers.update(headers)
@@ -283,7 +294,7 @@ def http_text(url: str, *, headers: dict[str, str] | None = None, timeout: int =
     return data.decode("utf-8", errors="replace")
 
 
-def http_json(url: str, *, headers: dict[str, str] | None = None, timeout: int = 8, max_bytes: int = 1_500_000):
+def http_json(url: str, *, headers: dict[str, str] | None = None, timeout: int = 8, max_bytes: int = 2_000_000):
     request_headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if headers:
         request_headers.update(headers)
@@ -406,7 +417,7 @@ def dns_query(name: str, record_type: str) -> dict:
 
 def hackertarget_host_lookup(domain: str) -> list[dict]:
     try:
-        raw = http_text(f"https://api.hackertarget.com/hostsearch/?q={urllib.parse.quote(domain)}", timeout=10, max_bytes=1_500_000)
+        raw = http_text(f"https://api.hackertarget.com/hostsearch/?q={urllib.parse.quote(domain)}", timeout=10, max_bytes=2_000_000)
         if not raw or raw.startswith("error") or "API count exceeded" in raw:
             return []
         entries: list[dict] = []
@@ -418,7 +429,7 @@ def hackertarget_host_lookup(domain: str) -> list[dict]:
             if (host == domain or host.endswith("." + domain)) and host not in seen_hosts:
                 seen_hosts.add(host)
                 entries.append({"host": host, "ip": ip_val})
-        return entries[:400]
+        return entries[:600]
     except (urllib.error.URLError, TimeoutError, ValueError, OSError):
         return []
 
@@ -426,14 +437,14 @@ def hackertarget_host_lookup(domain: str) -> list[dict]:
 def certificate_transparency_lookup(domain: str) -> dict:
     query = urllib.parse.urlencode({"q": f"%.{domain}", "output": "json"})
     try:
-        rows = http_json(f"https://crt.sh/?{query}", timeout=15, max_bytes=4_000_000)
+        rows = http_json(f"https://crt.sh/?{query}", timeout=15, max_bytes=5_000_000)
         if not isinstance(rows, list):
             return {"available": False, "names": [], "message": "Sertifika şeffaflığı kaynağı beklenmeyen yanıt verdi."}
         names: set[str] = set()
         wildcard_count = 0
         certificates = []
         seen_ids: set[str] = set()
-        for row in rows[:25_000]:
+        for row in rows[:30_000]:
             cert_names = []
             for candidate in str(row.get("name_value", "")).splitlines():
                 raw_cand = candidate.strip().lower().rstrip(".")
@@ -444,7 +455,7 @@ def certificate_transparency_lookup(domain: str) -> dict:
                     names.add(name)
                     cert_names.append(name)
             cert_id = str(row.get("id", ""))
-            if cert_names and cert_id not in seen_ids and len(certificates) < 300:
+            if cert_names and cert_id not in seen_ids and len(certificates) < 400:
                 seen_ids.add(cert_id)
                 certificates.append({
                     "id": cert_id,
@@ -453,7 +464,7 @@ def certificate_transparency_lookup(domain: str) -> dict:
                     "not_before": row.get("not_before"),
                     "not_after": row.get("not_after"),
                     "logged_at": row.get("entry_timestamp"),
-                    "names": sorted(set(cert_names))[:50],
+                    "names": sorted(set(cert_names))[:60],
                 })
         ordered = sorted(names)
         issuers: dict[str, int] = {}
@@ -486,10 +497,10 @@ def certificate_transparency_lookup(domain: str) -> dict:
         return {
             "available": True,
             "count": len(ordered),
-            "names": ordered[:500],
-            "truncated": len(ordered) > 500,
+            "names": ordered[:750],
+            "truncated": len(ordered) > 750,
             "certificates": certificates,
-            "issuer_counts": sorted(issuers.items(), key=lambda item: (-item[1], item[0]))[:25],
+            "issuer_counts": sorted(issuers.items(), key=lambda item: (-item[1], item[0]))[:30],
             "summary": ct_summary,
         }
     except (urllib.error.URLError, TimeoutError, ValueError, OSError):
@@ -530,7 +541,7 @@ def analyze_spf(records: list[str]) -> list[dict]:
             "declared_dns_lookup_count": len(lookups),
             "over_ten_term_limit_in_this_record": len(lookups) > 10,
             "include_targets": includes,
-            "ip_mechanisms": ip_ranges[:30],
+            "ip_mechanisms": ip_ranges[:40],
             "redirect_target": redirect,
             "all_qualifier": all_qualifier,
             "scope_note": "Bu sayım yalnızca görünen SPF kaydındaki terimleri sayar; include/redirect hedeflerini çözümleyip toplamaz.",
@@ -557,10 +568,10 @@ def wayback_lookup(domain: str) -> dict:
         "output": "json",
         "fl": "timestamp,original,statuscode,mimetype",
         "filter": "statuscode:200",
-        "limit": "1500",
+        "limit": "2000",
     })
     try:
-        rows = http_json(f"https://web.archive.org/cdx/search/cdx?{params}", timeout=15, max_bytes=2_500_000)
+        rows = http_json(f"https://web.archive.org/cdx/search/cdx?{params}", timeout=15, max_bytes=3_000_000)
         successful_queries = 1
         if isinstance(rows, list) and len(rows) >= 2:
             header = [str(item) for item in rows[0]]
@@ -590,9 +601,9 @@ def wayback_lookup(domain: str) -> dict:
         "count": len(records),
         "first_seen": records[0]["timestamp"] if records else None,
         "last_seen": records[-1]["timestamp"] if records else None,
-        "mime_summary": sorted(mime_counts.items(), key=lambda x: (-x[1], x[0]))[:15],
-        "records": records[:250],
-        "truncated": len(records) > 250,
+        "mime_summary": sorted(mime_counts.items(), key=lambda x: (-x[1], x[0]))[:20],
+        "records": records[:350],
+        "truncated": len(records) > 350,
     }
 
 
@@ -611,13 +622,13 @@ def virustotal_lookup(kind: str, indicator: str, api_key: str) -> dict:
             return {"status": "unavailable", "message": "VirusTotal bu hedef için rapor döndürmedi."}
         passive_dns = []
         try:
-            relationship_url = urllib.parse.urlencode({"limit": "50"})
+            relationship_url = urllib.parse.urlencode({"limit": "60"})
             relationship_response = http_json(
                 f"https://www.virustotal.com/api/v3/{endpoint}/{encoded}/resolutions?{relationship_url}",
                 headers={"x-apikey": api_key, "Accept": "application/json"},
                 timeout=12,
             )
-            for item in relationship_response.get("data", [])[:50]:
+            for item in relationship_response.get("data", [])[:60]:
                 resolution = item.get("attributes", {})
                 passive_dns.append({
                     "date": resolution.get("date"),
@@ -633,7 +644,7 @@ def virustotal_lookup(kind: str, indicator: str, api_key: str) -> dict:
             "last_analysis_stats": stats,
             "last_analysis_date": attributes.get("last_analysis_date"),
             "last_modification_date": attributes.get("last_modification_date"),
-            "tags": attributes.get("tags", [])[:35],
+            "tags": attributes.get("tags", [])[:40],
             "categories": attributes.get("categories", {}),
             "as_owner": attributes.get("as_owner"),
             "asn": attributes.get("asn"),
@@ -649,7 +660,7 @@ def virustotal_lookup(kind: str, indicator: str, api_key: str) -> dict:
             selected["last_dns_records_date"] = attributes.get("last_dns_records_date")
             selected["last_dns_records"] = [
                 {key: record.get(key) for key in ("type", "value", "ttl", "priority") if record.get(key) is not None}
-                for record in attributes.get("last_dns_records", [])[:120]
+                for record in attributes.get("last_dns_records", [])[:150]
             ]
         return selected
     except urllib.error.HTTPError as exc:
@@ -682,7 +693,7 @@ def abuseipdb_lookup(ip_address: str, api_key: str) -> dict:
             "usage_type": data.get("usageType"),
             "isp": data.get("isp"),
             "domain": data.get("domain"),
-            "hostnames": data.get("hostnames", [])[:30],
+            "hostnames": data.get("hostnames", [])[:40],
             "total_reports": data.get("totalReports"),
             "distinct_reporters": data.get("numDistinctUsers"),
             "last_reported_at": data.get("lastReportedAt"),
@@ -723,20 +734,20 @@ def otx_lookup(kind: str, indicator: str, api_key: str) -> dict:
         return {"status": "error", "message": "OTX yanıt vermedi veya API anahtarı kabul edilmedi."}
     pulse_info = general.get("pulse_info", {})
     pulses = []
-    for pulse in pulse_info.get("pulses", [])[:35]:
+    for pulse in pulse_info.get("pulses", [])[:40]:
         pulses.append({
             "name": pulse.get("name"),
             "description": pulse.get("description"),
             "created": pulse.get("created"),
             "modified": pulse.get("modified"),
-            "tags": pulse.get("tags", [])[:25],
+            "tags": pulse.get("tags", [])[:30],
             "adversary": pulse.get("adversary"),
-            "malware_families": pulse.get("malware_families", [])[:25],
-            "attack_ids": pulse.get("attack_ids", [])[:25],
+            "malware_families": pulse.get("malware_families", [])[:30],
+            "attack_ids": pulse.get("attack_ids", [])[:30],
             "tlp": pulse.get("TLP"),
         })
     passive_dns = []
-    for item in passive.get("passive_dns", [])[:120]:
+    for item in passive.get("passive_dns", [])[:150]:
         passive_dns.append({
             "hostname": item.get("hostname"),
             "address": item.get("address"),
@@ -764,8 +775,8 @@ def threatfox_lookup(indicator: str, api_key: str) -> dict:
     )
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
-            body = response.read(1_500_001)
-        if len(body) > 1_500_000:
+            body = response.read(2_000_001)
+        if len(body) > 2_000_000:
             return {"status": "error", "message": "ThreatFox yanıt boyutu sınırı aşıldı."}
         result = json.loads(body.decode("utf-8"))
         query_status = result.get("query_status")
@@ -774,7 +785,7 @@ def threatfox_lookup(indicator: str, api_key: str) -> dict:
         if query_status != "ok":
             return {"status": "error", "message": f"ThreatFox sorgu durumu: {query_status or 'bilinmiyor'}"}
         iocs = []
-        for item in (result.get("data") or [])[:60]:
+        for item in (result.get("data") or [])[:80]:
             iocs.append({
                 "ioc": item.get("ioc"),
                 "ioc_type": item.get("ioc_type"),
@@ -785,7 +796,7 @@ def threatfox_lookup(indicator: str, api_key: str) -> dict:
                 "last_seen": item.get("last_seen"),
                 "reporter": item.get("reporter"),
                 "reference": item.get("reference"),
-                "tags": item.get("tags", [])[:25],
+                "tags": item.get("tags", [])[:30],
             })
         return {"status": "ok", "count": len(iocs), "iocs": iocs}
     except urllib.error.HTTPError as exc:
@@ -809,10 +820,10 @@ def shodan_internetdb_lookup(ip_text: str) -> dict:
             "status": "ok",
             "found": bool(data.get("ip")),
             "ports": sorted({port for port in raw_ports if isinstance(port, int) and 0 < port < 65536}) if isinstance(raw_ports, list) else [],
-            "hostnames": values("hostnames", 60),
-            "cpes": values("cpes", 60),
-            "tags": values("tags", 60),
-            "vulnerabilities": values("vulns", 120),
+            "hostnames": values("hostnames", 80),
+            "cpes": values("cpes", 80),
+            "tags": values("tags", 80),
+            "vulnerabilities": values("vulns", 150),
         }
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
@@ -829,12 +840,12 @@ def urlscan_search(kind: str, indicator: str, api_key: str = "") -> dict:
     query = urllib.parse.urlencode({"q": f"{field}:{indicator}", "size": "100", "datasource": "scans"})
     try:
         headers = {"api-key": api_key} if api_key else None
-        data = http_json(f"https://urlscan.io/api/v1/search?{query}", headers=headers, timeout=15, max_bytes=4_000_000)
+        data = http_json(f"https://urlscan.io/api/v1/search?{query}", headers=headers, timeout=15, max_bytes=4_500_000)
         if not isinstance(data, dict):
             return {"status": "error", "message": "urlscan.io beklenmeyen bir yanıt verdi."}
         scans = []
         raw_results = data.get("results")
-        for item in (raw_results[:60] if isinstance(raw_results, list) else []):
+        for item in (raw_results[:80] if isinstance(raw_results, list) else []):
             if not isinstance(item, dict):
                 continue
             task = item.get("task") if isinstance(item.get("task"), dict) else {}
@@ -862,7 +873,7 @@ def urlscan_search(kind: str, indicator: str, api_key: str = "") -> dict:
                 "http_status": page.get("status"),
                 "malicious": verdicts.get("malicious"),
                 "score": verdicts.get("score"),
-                "categories": verdicts.get("categories", [])[:20] if isinstance(verdicts.get("categories"), list) else [],
+                "categories": verdicts.get("categories", [])[:25] if isinstance(verdicts.get("categories"), list) else [],
             })
         return {
             "status": "ok",
@@ -915,7 +926,7 @@ def cloudflare_edge_lookup(raw_dns: list[dict]) -> dict:
                     continue
         records = []
         matches = []
-        for address_text in addresses[:30]:
+        for address_text in addresses[:40]:
             address = ipaddress.ip_address(address_text)
             matched = any(address.version == network.version and address in network for network in ranges)
             records.append({"ip": address_text, "cloudflare_range_match": matched})
@@ -999,7 +1010,7 @@ def breach_lookup(email: str, api_key: str) -> dict:
 
 
 def domain_report(domain: str, *, mode: str = "domain", email: str | None = None, email_local: str | None = None, payload: dict | None = None) -> dict:
-    names = [
+    base_queries = [
         (domain, "MX"),
         (domain, "TXT"),
         (f"_dmarc.{domain}", "TXT"),
@@ -1015,11 +1026,17 @@ def domain_report(domain: str, *, mode: str = "domain", email: str | None = None
         (f"_mta-sts.{domain}", "TXT"),
         (f"_smtp._tls.{domain}", "TXT"),
         (f"default._bimi.{domain}", "TXT"),
+        (domain, "PTR"),
+        (domain, "LOC"),
+        (domain, "HINFO"),
+        (domain, "RP"),
+        (domain, "NAPTR"),
     ]
     dkim_selectors = [
         "default", "selector1", "selector2", "google", "s1", "s2", "mail",
         "k1", "k2", "k3", "amazonses", "zoho", "protonmail", "protonmail2", "protonmail3",
-        "sendgrid", "yandex", "mx", "dkim", "smtp", "mandrill", "mailgun", "postmark", "cm", "everlytick",
+        "sendgrid", "yandex", "mx", "dkim", "smtp", "mandrill", "mailgun", "postmark",
+        "cm", "everlytick", "turbo-smtp", "mailjet", "sparkpost", "brevo", "klaviyo",
     ]
     srv_targets = [
         f"_autodiscover._tcp.{domain}",
@@ -1029,9 +1046,14 @@ def domain_report(domain: str, *, mode: str = "domain", email: str | None = None
         f"_xmpp-client._tcp.{domain}",
         f"_imaps._tcp.{domain}",
         f"_submission._tcp.{domain}",
+        f"_pop3s._tcp.{domain}",
+        f"_ldap._tcp.{domain}",
+        f"_kerberos._tcp.{domain}",
     ]
+    names = list(base_queries)
     names.extend((f"{selector}._domainkey.{domain}", "TXT") for selector in dkim_selectors)
     names.extend((srv_name, "SRV") for srv_name in srv_targets)
+
     payload = payload or {}
     vt_key = payload.get("virustotal_api_key")
     domain_intel_mode = mode in {"domain", "email"}
@@ -1043,7 +1065,7 @@ def domain_report(domain: str, *, mode: str = "domain", email: str | None = None
     urlscan_key = payload.get("urlscan_api_key")
     urlscan_enabled = domain_intel_mode and payload.get("check_urlscan") is True and payload.get("urlscan_consent") is True
 
-    with ThreadPoolExecutor(max_workers=40) as pool:
+    with ThreadPoolExecutor(max_workers=48) as pool:
         dns_futures = [pool.submit(dns_query, name, kind) for name, kind in names]
         rdap_future = pool.submit(rdap_lookup, domain)
         ct_future = pool.submit(certificate_transparency_lookup, domain)
@@ -1061,7 +1083,7 @@ def domain_report(domain: str, *, mode: str = "domain", email: str | None = None
             host = fields[-1].rstrip(".").lower() if fields else ""
             if host and host not in mx_hosts:
                 mx_hosts.append(host)
-        mx_hosts = mx_hosts[:5]
+        mx_hosts = mx_hosts[:6]
         tlsa_futures = {
             host: pool.submit(dns_query, f"_25._tcp.{host}", "TLSA")
             for host in mx_hosts
@@ -1086,11 +1108,11 @@ def domain_report(domain: str, *, mode: str = "domain", email: str | None = None
         cloudflare_result = cloudflare_future.result() if cloudflare_future else {"status": "skipped", "message": "Alan adı modunda gösterilir."}
 
     ht_names = [item["host"] for item in ht_entries]
-    combined_subdomains = sorted(set(certificates.get("names", []) + ht_names))[:500]
+    combined_subdomains = sorted(set(certificates.get("names", []) + ht_names))[:750]
     certificates["combined_names"] = combined_subdomains
     certificates["combined_count"] = len(combined_subdomains)
     certificates["hackertarget_count"] = len(ht_names)
-    certificates["hackertarget_entries"] = ht_entries[:120]
+    certificates["hackertarget_entries"] = ht_entries[:160]
 
     mx_values = raw_dns[0]["values"]
     mx = []
@@ -1114,7 +1136,8 @@ def domain_report(domain: str, *, mode: str = "domain", email: str | None = None
     if dmarc_records:
         match = re.search(r"(?:^|;)\s*p\s*=\s*([^;\s]+)", dmarc_records[0], re.IGNORECASE)
         dmarc_policy = match.group(1).lower() if match else None
-    dkim_offset = 15
+
+    dkim_offset = len(base_queries)
     found_dkim = [
         {"selector": selector, "records": raw_dns[dkim_offset + index]["values"]}
         for index, selector in enumerate(dkim_selectors)
@@ -1154,6 +1177,11 @@ def domain_report(domain: str, *, mode: str = "domain", email: str | None = None
             "mta_sts": raw_dns[12]["values"],
             "tls_rpt": raw_dns[13]["values"],
             "bimi": raw_dns[14]["values"],
+            "ptr": raw_dns[15]["values"],
+            "loc": raw_dns[16]["values"],
+            "hinfo": raw_dns[17]["values"],
+            "rp": raw_dns[18]["values"],
+            "naptr": raw_dns[19]["values"],
             "dkim_common_selectors": found_dkim,
             "srv_records": found_srv,
             "mail_dane_tlsa": mail_dane,
@@ -1283,8 +1311,8 @@ def summarize_looking_glass(data: dict) -> dict:
         "observed_route_count": total_routes,
         "unique_as_paths": len(unique_paths),
         "latest_time": data.get("latest_time"),
-        "routes": routes[:60],
-        "truncated": len(routes) > 60,
+        "routes": routes[:80],
+        "truncated": len(routes) > 80,
         "message": None if routes else "RIPE RIS gözlem penceresinde rota örneği bulunamadı.",
     }
 
@@ -1401,10 +1429,16 @@ def analyze(payload: dict) -> dict:
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args) -> None:
-        if self.path == "/api/analyze":
+        if self.path.startswith("/api/analyze"):
             print("[render] OSINT analizi isteği işlendi.")
         else:
             super().log_message(fmt, *args)
+
+    def _clean_path(self) -> str:
+        path = self.path.split("?", 1)[0].strip()
+        if path != "/":
+            path = path.rstrip("/")
+        return path or "/"
 
     def _client_ip(self) -> str:
         forwarded = self.headers.get("X-Forwarded-For", "")
@@ -1414,35 +1448,43 @@ class Handler(BaseHTTPRequestHandler):
                 return first_hop
         return self.client_address[0] if self.client_address else "unknown"
 
-    def _send(self, status: int, body: bytes, content_type: str) -> None:
+    def _send(self, status: int, body: bytes, content_type: str, head_only: bool = False) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        if not head_only:
+            self.wfile.write(body)
 
-    def do_GET(self) -> None:
-        if self.path == "/healthz":
-            self._send(200, b'{"status":"ok"}', "application/json; charset=utf-8")
+    def _handle_get(self, head_only: bool = False) -> None:
+        clean = self._clean_path()
+        if clean == "/healthz":
+            self._send(200, b'{"status":"ok"}', "application/json; charset=utf-8", head_only=head_only)
             return
-        if self.path == "/api/version":
+        if clean == "/api/version":
             body = json.dumps({"version": APP_VERSION}).encode("utf-8")
-            self._send(200, body, "application/json; charset=utf-8")
+            self._send(200, body, "application/json; charset=utf-8", head_only=head_only)
             return
-        if self.path not in {"/", "/index.html"}:
-            self._send(404, b"Bulunamadi", "text/plain; charset=utf-8")
+        if clean not in {"/", "/index.html"}:
+            self._send(404, b"Bulunamadi", "text/plain; charset=utf-8", head_only=head_only)
             return
         try:
             page = (ROOT / "index.html").read_bytes()
         except OSError:
-            self._send(500, b"Arayuz dosyasi bulunamadi.", "text/plain; charset=utf-8")
+            self._send(500, b"Arayuz dosyasi bulunamadi.", "text/plain; charset=utf-8", head_only=head_only)
             return
-        self._send(200, page, "text/html; charset=utf-8")
+        self._send(200, page, "text/html; charset=utf-8", head_only=head_only)
+
+    def do_HEAD(self) -> None:
+        self._handle_get(head_only=True)
+
+    def do_GET(self) -> None:
+        self._handle_get(head_only=False)
 
     def do_POST(self) -> None:
-        if self.path != "/api/analyze":
+        if self._clean_path() != "/api/analyze":
             self._send(404, b'{"error":"Not found"}', "application/json; charset=utf-8")
             return
         if not allow_request(self._client_ip()):

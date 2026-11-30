@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>sukaX — Açık Kaynak İstihbaratı</title>
+  <style>
+    :root{--bg:#0b1015;--panel:#111a21;--panel2:#16232b;--line:#263740;--muted:#8ea1aa;--text:#edf4f3;--mint:#91e4c2;--mint2:#c4f4df;--amber:#e6b86f;--red:#ef8d89;--blue:#9fc9e8;--shadow:0 24px 80px #0005}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -15%,#1c3b35 0,transparent 33%),radial-gradient(ellipse at 95% 4%,#183041 0,transparent 26%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    .shell{max-width:1080px;margin:0 auto;padding:38px 24px 70px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:54px}.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.01em}.mark{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,#a5f0cf,#57baa6);display:grid;place-items:center;color:#10221e;box-shadow:0 7px 30px #6cdbb838}.mark svg{width:22px}.local{font-size:12px;color:#b4c4c7;border:1px solid #32434a;border-radius:99px;padding:6px 11px;display:flex;gap:7px;align-items:center}.dot{width:7px;height:7px;background:var(--mint);border-radius:50%;box-shadow:0 0 9px #91e4c2}
+    .hero{max-width:730px;margin:0 auto 34px;text-align:center}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.17em;color:var(--mint);font-weight:700}.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.08;letter-spacing:-.045em;margin:13px 0 16px}.hero p{color:#9babb2;font-size:16px;max-width:630px;margin:0 auto}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;max-width:900px;margin:auto;align-items:start}.card{background:linear-gradient(155deg,#142027f5,#10171cf5);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.form-card{padding:25px}.label{display:block;font-size:13px;font-weight:650;color:#dce8e7;margin:0 0 9px}.mode-tabs{display:flex;gap:6px;padding:4px;background:#0b1217;border:1px solid #263740;border-radius:11px;margin-bottom:19px}.mode-tab{flex:1;border:0;border-radius:8px;background:transparent;color:#92a4aa;padding:8px 10px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}.mode-tab.active{background:#1c342f;color:var(--mint)}.input-wrap{display:flex;gap:9px}.input-wrap input{flex:1;min-width:0;background:#0b1217;border:1px solid #33464e;border-radius:10px;color:var(--text);font:inherit;padding:13px 14px;outline:none;transition:.18s}.input-wrap input:focus,.key-input:focus,.filter-input:focus{border-color:#81d7b8;box-shadow:0 0 0 3px #91e4c21c}.input-wrap input::placeholder,.filter-input::placeholder{color:#61737b}.primary{border:0;border-radius:10px;padding:0 18px;background:var(--mint);color:#0d1b17;font:inherit;font-size:14px;font-weight:750;cursor:pointer;white-space:nowrap;transition:.18s}.primary:hover{background:var(--mint2);transform:translateY(-1px)}.primary:disabled{opacity:.55;cursor:wait;transform:none}.hint{font-size:12px;color:#7f929a;margin:9px 0 0}.divider{height:1px;background:#26353b;margin:21px 0}.option-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.toggle-row{display:flex;align-items:center;gap:9px;font-size:13px;color:#d2dfde;font-weight:650;cursor:pointer}.toggle-row input{accent-color:#88dabb;width:16px;height:16px}.optional{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#83949a;border:1px solid #33434a;border-radius:99px;padding:3px 7px}.key-area{padding-left:25px;margin-top:12px}.key-input{width:100%;background:#0b1217;border:1px solid #33464e;border-radius:9px;color:var(--text);font:inherit;font-size:13px;padding:10px 12px;outline:none}.consent{display:flex;gap:9px;align-items:flex-start;color:#a8b7bc;font-size:12px;margin-top:11px;cursor:pointer}.consent input{accent-color:#88dabb;margin-top:2px}.note{background:#111b20;border:1px solid #24353b;border-radius:11px;padding:12px 13px;margin-top:17px;color:#9cabb0;font-size:11px;line-height:1.55}.note strong{color:#cadad8}.side{padding:20px}.side h2{font-size:13px;margin:0 0 13px;letter-spacing:.02em}.feature{display:flex;gap:11px;margin:15px 0;color:#9eafb2;font-size:12px}.icon{width:25px;height:25px;border-radius:8px;background:#1d3431;color:var(--mint);display:grid;place-items:center;flex:0 0 25px;font-size:12px}.feature b{display:block;color:#d7e2e0;font-size:12px;margin-bottom:1px}.side-foot{border-top:1px solid #27353b;margin-top:18px;padding-top:14px;color:#7f9197;font-size:11px}.side-foot a{color:var(--mint);text-decoration:none}
+    .status{max-width:900px;margin:15px auto 0;padding:12px 15px;border:1px solid #3b4a4e;background:#141f23;border-radius:11px;color:#bdccce;font-size:13px;display:none}.status.show{display:block}.status.error{border-color:#663c3b;color:#f0b5b1;background:#241817}.loading{display:inline-block;width:13px;height:13px;border:2px solid #365249;border-top-color:#91e4c2;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:8px}@keyframes spin{to{transform:rotate(360deg)}}
+    .results{max-width:900px;margin:22px auto 0;display:none}.results.show{display:block}.result-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:13px;flex-wrap:wrap}.result-head h2{font-size:19px;margin:0;letter-spacing:-.02em}.result-head p{margin:3px 0 0;color:#82949a;font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.filter-input{background:#0b1217;border:1px solid #34464d;border-radius:8px;color:var(--text);font:inherit;font-size:12px;padding:7px 10px;outline:none;width:190px}.subtle{border:1px solid #34464d;border-radius:8px;background:#131e24;color:#c0d0d0;padding:8px 10px;font:inherit;font-size:11px;cursor:pointer}.subtle:hover{border-color:#73bda2;color:var(--mint)}.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result-card{padding:18px 19px;min-width:0}.result-card.hidden-filter{display:none}.result-card h3{font-size:13px;margin:0 0 12px;display:flex;align-items:center;gap:8px}.result-card h3 .mini{font-size:10px;color:#87d8b7;background:#1b342f;padding:3px 7px;border-radius:99px;font-weight:600}.kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid #233239;font-size:12px}.kv:first-of-type{border-top:0}.kv .k{color:#87999f}.kv .v{color:#d5e1df;overflow-wrap:anywhere}.pill{display:inline-block;margin:1px 3px 2px 0;padding:3px 7px;background:#1b292f;border:1px solid #2a3c42;border-radius:6px;font-size:11px}.good{color:var(--mint)!important}.warn{color:var(--amber)!important}.bad{color:var(--red)!important}.muted{color:#819399!important}.breach{grid-column:1/-1}.breach-item{border-top:1px solid #25343a;padding:11px 0}.breach-item:first-of-type{border-top:0}.breach-title{font-size:13px;font-weight:700;color:#d8e5e1}.breach-meta{font-size:11px;color:#899ba1;margin:3px 0 6px}.data-tags{display:flex;gap:5px;flex-wrap:wrap}.footer{max-width:900px;margin:26px auto 0;text-align:center;color:#667980;font-size:11px}.footer a{color:#92cdb5;text-decoration:none}.empty{color:#92e0bd;font-size:13px}
+    @media(max-width:760px){.shell{padding:24px 15px 45px}.top{margin-bottom:39px}.workspace{grid-template-columns:1fr}.hero{margin-bottom:25px}.side{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.side h2,.side-foot{grid-column:1/-1}.feature{margin:9px 0}.result-grid{grid-template-columns:1fr}.breach{grid-column:auto}.form-card{padding:19px}.input-wrap{flex-direction:column}.primary{padding:12px}.kv{grid-template-columns:103px minmax(0,1fr)}.filter-input{width:100%}}
+    @media(max-width:430px){.local{font-size:0;padding:8px}.local .dot{width:8px;height:8px}.side{display:block}.side h2,.side-foot{grid-column:auto}.result-head{align-items:start;flex-direction:column}.actions{width:100%}.actions button{flex:1}.hero h1{font-size:37px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5 12 13l8.5-6.5M5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>sukaX</span></div>
+      <div class="local"><span class="dot"></span> Açık kaynak · kayıt tutulmaz</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Domain · IP · e-posta · telefon açık kaynak araştırması</div>
+      <h1>Kamusal dijital izleri incele.</h1>
+      <p>Domain, IP, telefon ve e-posta izlerini DNS, alt alan adı kaynakları, arşiv, sertifika, BGP ve tehdit istihbaratı verilerinden tek raporda incele.</p>
+    </section>
+
+    <section class="workspace" aria-label="Analiz ayarları">
+      <form class="card form-card" id="lookup-form">
+        <div class="mode-tabs" role="tablist" aria-label="Analiz türü"><button class="mode-tab active" type="button" data-mode="domain" aria-selected="true">Domain</button><button class="mode-tab" type="button" data-mode="ip" aria-selected="false">IP</button><button class="mode-tab" type="button" data-mode="phone" aria-selected="false">Telefon</button><button class="mode-tab" type="button" data-mode="email" aria-selected="false">E-posta</button></div>
+        <label class="label" id="target-label" for="target">İncelenecek e-posta</label>
+        <div class="input-wrap"><input id="target" name="target" type="email" autocomplete="off" placeholder="ornek@alanadi.com" required maxlength="254"><button class="primary" id="submit" type="submit">Analiz et <span aria-hidden="true">→</span></button></div>
+        <p class="hint" id="target-hint">Alan adı DNS/RDAP/CT/HackerTarget kaynaklarına gider; e-posta adresi sadece açık onayla HIBP'ye gönderilir.</p>
+        <div id="social-field" style="margin-top:17px"><label class="label" for="social-handle">Sosyal medya kullanıcı adı <span style="font-weight:400;color:#82949a">(isteğe bağlı)</span></label><input class="key-input" id="social-handle" type="text" autocomplete="off" maxlength="61" placeholder="ör. kullaniciadi veya @kullaniciadi"><p class="hint">Girilen adla herkese açık profil sayfalarına kısayol üretir; hesap varlığını uygulama doğrulamaz.</p></div>
+        <div class="divider" id="email-divider"></div>
+        <div class="option-head" id="hibp-row"><label class="toggle-row" for="hibp-enabled"><input id="hibp-enabled" type="checkbox"><span>Bilinen veri ihlallerini de kontrol et</span></label><span class="optional">İsteğe bağlı</span></div>
+        <div class="key-area" id="hibp-options" hidden>
+          <label class="label" for="hibp-key">Have I Been Pwned API anahtarı</label>
+          <input class="key-input" id="hibp-key" type="password" autocomplete="off" placeholder="API anahtarını yapıştır">
+          <label class="consent"><input id="consent" type="checkbox"><span>Bu e-posta adresinin Have I Been Pwned servisine gönderilmesini onaylıyorum. Anahtar yalnızca bu sorguda kullanılır ve saklanmaz.</span></label>
+          <p class="hint">HIBP API anahtarı ücretli abonelik gerektirebilir. Anahtarı <a href="https://haveibeenpwned.com/API/Key" target="_blank" rel="noopener noreferrer" style="color:var(--mint)">resmî siteden</a> alabilirsin.</p>
+        </div>
+        <div class="divider" id="intel-divider"></div>
+        <p class="hint" id="email-domain-sharing" hidden>İsteğe bağlı tehdit kaynakları yalnızca e-posta adresinin @ işaretinden sonraki alan adını sorgular; tam e-posta adresi bu kaynaklara gönderilmez. Tam adres yalnızca ayrı onayla HIBP'ye gider.</p>
+        <div class="option-head" id="vt-row"><label class="toggle-row" for="vt-enabled"><input id="vt-enabled" type="checkbox"><span>VirusTotal raporunu da al</span></label><span class="optional">API anahtarı</span></div>
+        <div class="key-area" id="vt-options" hidden>
+          <label class="label" for="vt-key">VirusTotal API anahtarı</label>
+          <input class="key-input" id="vt-key" type="password" autocomplete="off" placeholder="API anahtarını yapıştır">
+          <label class="consent"><input id="vt-consent" type="checkbox"><span>Sorguladığım domain/IP'nin VirusTotal'a gönderilip topluluk veri kümesine eklenmesini kabul ediyorum. Hassas veya kurum içi hedefleri sorgulama.</span></label>
+          <p class="hint">VT sorguları topluluk veri kümesine eklenebilir. API anahtarı yalnızca bu sorguda kullanılır.</p>
+        </div>
+        <div class="option-head" id="otx-row" style="margin-top:15px"><label class="toggle-row" for="otx-enabled"><input id="otx-enabled" type="checkbox"><span>AlienVault OTX istihbaratını da sorgula</span></label><span class="optional">Domain / IP</span></div>
+        <div class="key-area" id="otx-options" hidden>
+          <label class="label" for="otx-key">OTX API anahtarı</label>
+          <input class="key-input" id="otx-key" type="password" autocomplete="off" placeholder="API anahtarını yapıştır">
+          <label class="consent"><input id="otx-consent" type="checkbox"><span>Sorguladığım domain/IP göstergesini AlienVault OTX'a göndermeyi onaylıyorum.</span></label>
+          <p class="hint">OTX genel tehdit pulse'larını ve pasif DNS kayıtlarını döndürebilir. Anahtar yalnızca bu sorguda kullanılır.</p>
+        </div>
+        <div class="option-head" id="threatfox-row" style="margin-top:15px"><label class="toggle-row" for="threatfox-enabled"><input id="threatfox-enabled" type="checkbox"><span>ThreatFox IOC eşleşmelerini de ara</span></label><span class="optional">Domain / IP</span></div>
+        <div class="key-area" id="threatfox-options" hidden>
+          <label class="label" for="threatfox-key">ThreatFox Auth-Key</label>
+          <input class="key-input" id="threatfox-key" type="password" autocomplete="off" placeholder="Auth-Key'i yapıştır">
+          <label class="consent"><input id="threatfox-consent" type="checkbox"><span>Sorguladığım domain/IP göstergesini ThreatFox'a göndermeyi onaylıyorum.</span></label>
+          <p class="hint">ThreatFox bilinen zararlı yazılım göstergeleriyle eşleşmeleri arar. Anahtar yalnızca bu sorguda kullanılır.</p>
+        </div>
+        <div class="option-head" id="urlscan-row" style="margin-top:15px"><label class="toggle-row" for="urlscan-enabled"><input id="urlscan-enabled" type="checkbox"><span>urlscan.io geçmiş kayıtlarını da ara</span></label><span class="optional">Domain / IP</span></div>
+        <div class="key-area" id="urlscan-options" hidden>
+          <label class="label" for="urlscan-key">urlscan.io API anahtarı <span style="font-weight:400;color:#82949a">(isteğe bağlı)</span></label>
+          <input class="key-input" id="urlscan-key" type="password" autocomplete="off" placeholder="Boş bırak: anahtarsız ve sınırlı arama">
+          <label class="consent"><input id="urlscan-consent" type="checkbox"><span>Domain/IP göstergesini urlscan.io'ya geçmiş kayıt araması için göndermeyi onaylıyorum.</span></label>
+          <p class="hint">Yalnızca daha önce kaydedilmiş aramaları getirir; yeni tarama başlatmaz. Anahtarsız arama sınırlı kotaya tabi olabilir.</p>
+        </div>
+        <div class="option-head" id="abuse-row" style="margin-top:15px"><label class="toggle-row" for="abuse-enabled"><input id="abuse-enabled" type="checkbox"><span>AbuseIPDB IP itibarını kontrol et</span></label><span class="optional">IP modu</span></div>
+        <div class="key-area" id="abuse-options" hidden>
+          <label class="label" for="abuse-key">AbuseIPDB API anahtarı</label>
+          <input class="key-input" id="abuse-key" type="password" autocomplete="off" placeholder="API anahtarını yapıştır">
+          <label class="consent"><input id="abuse-consent" type="checkbox"><span>IP adresini AbuseIPDB'ye itibar sorgusu için göndermeyi onaylıyorum.</span></label>
+        </div>
+        <div class="option-head" id="shodan-row" style="margin-top:15px"><label class="toggle-row" for="shodan-enabled"><input id="shodan-enabled" type="checkbox"><span>Shodan InternetDB kayıtlarını da al</span></label><span class="optional">IP modu</span></div>
+        <div class="key-area" id="shodan-options" hidden>
+          <label class="consent"><input id="shodan-consent" type="checkbox"><span>IP adresini Shodan InternetDB'ye mevcut açık kayıtları aramak için göndermeyi onaylıyorum.</span></label>
+          <p class="hint">Bu, Shodan'ın daha önce topladığı bilgidir; sukaX port taraması yapmaz. Port ve CVE eşleşmeleri güncel veya doğrulanmış olmayabilir.</p>
+        </div>
+        <div class="option-head" id="phone-api-row" style="margin-top:15px" hidden><label class="toggle-row" for="phone-api-enabled"><input id="phone-api-enabled" type="checkbox"><span>Telefon metadata kaynağını da sorgula</span></label><span class="optional">İsteğe bağlı</span></div>
+        <div class="key-area" id="phone-api-options" hidden>
+          <label class="label" for="phone-api-key">Abstract Phone Validation API anahtarı</label>
+          <input class="key-input" id="phone-api-key" type="password" autocomplete="off" placeholder="API anahtarını yapıştır">
+          <label class="consent"><input id="phone-consent" type="checkbox"><span>Telefon numarasını Abstract API'ye göndermeyi onaylıyorum. Anahtar API isteğinde kullanılır ve sukaX tarafından kaydedilmez.</span></label>
+          <p class="hint">Yalnızca yetkili olduğun numaraları sorgula. Sonuçta ülke, taşıyıcı ve hat türü gösterilir; abone adı, adres veya hassas konum gösterilmez. <a href="https://www.abstractapi.com/api/phone-validation-api" target="_blank" rel="noopener noreferrer" style="color:var(--mint)">API bilgisi</a></p>
+        </div>
+        <div class="divider"></div>
+        <label class="consent"><input id="remember-api-keys" type="checkbox"><span>API anahtarlarımı bu sekmede hatırla</span></label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 0 24px"><p class="hint" style="margin:0">Açarsan yalnızca bu sekmenin oturum depolamasında tutulur; sekme kapanınca silinir.</p><button class="subtle" id="clear-api-keys" type="button">Anahtarları temizle</button></div>
+        <div class="note" id="privacy-note"><strong>Gizlilik:</strong> E-posta analizinde tam adres varsayılan olarak dışarı gönderilmez. HIBP için ayrıca onay verirsen tam adres gider; VirusTotal, OTX, ThreatFox ve urlscan seçilirse yalnızca alan adı kısmı gönderilir. Telefon numarası varsayılan olarak dışarı gönderilmez. Sekme içi anahtar hatırlama güvenli kasa değildir.</div>
+      </form>
+      <aside class="card side">
+        <h2>Bu araç neleri inceler?</h2>
+        <div class="feature"><span class="icon">⌕</span><div><b>Domain keşfi</b>DNS, SRV, CT + HackerTarget alt alan adları, Wayback, urlscan ve tehdit eşleşmeleri</div></div>
+        <div class="feature"><span class="icon">◎</span><div><b>IP istihbaratı</b>ASN, RPKI, RIPE RIS BGP, Shodan kayıtları ve itibar kaynakları</div></div>
+        <div class="feature"><span class="icon">☎</span><div><b>Telefon metadata</b>E.164 biçimi, çevrimdışı ülke kodu analizi ve isteğe bağlı taşıyıcı sorgusu</div></div>
+        <div class="feature"><span class="icon">✉</span><div><b>E-posta & sağlayıcı</b>MX, SPF, DMARC, 25 DKIM seçicisi, TLS/DANE, sağlayıcı profili ve ihlal kontrolü</div></div>
+        <div class="side-foot">Yalnızca sahibi olduğun veya inceleme yetkin bulunan hedefleri sorgula. Araç pasif kamu kayıtlarına bakar; port taraması veya sisteme giriş denemesi yapmaz.</div>
+      </aside>
+    </section>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <section class="results" id="results" aria-live="polite">
+      <div class="result-head"><div><h2>Analiz raporu</h2><p id="report-meta"></p></div><div class="actions"><input class="filter-input" id="report-filter" type="search" placeholder="Kartlarda ara (örn. AS13335, TXT, CVE)..."><button class="subtle" id="copy-report" type="button">JSON kopyala</button><button class="subtle" id="download-md" type="button">MD indir</button><button class="subtle" id="download-report" type="button">JSON indir</button></div></div>
+      <div class="result-grid" id="result-grid"></div>
+    </section>
+    <footer class="footer">sukaX v2.13 · Pasif açık kaynak araştırması · <a href="https://stat.ripe.net/docs/data-api/ripestat-data-api" target="_blank" rel="noopener noreferrer">RIPEstat</a> · <a href="https://www.icann.org/rdap" target="_blank" rel="noopener noreferrer">RDAP</a> · <a href="https://crt.sh/" target="_blank" rel="noopener noreferrer">CT</a> · <a href="https://hackertarget.com/" target="_blank" rel="noopener noreferrer">HackerTarget</a> · <a href="https://web.archive.org/cdx/search/cdx" target="_blank" rel="noopener noreferrer">Wayback</a> · <a href="https://docs.virustotal.com/reference/overview" target="_blank" rel="noopener noreferrer">VirusTotal</a> · <a href="https://docs.abuseipdb.com/" target="_blank" rel="noopener noreferrer">AbuseIPDB</a> · <a href="https://otx.alienvault.com/api" target="_blank" rel="noopener noreferrer">AlienVault OTX</a> · <a href="https://threatfox.abuse.ch/api/" target="_blank" rel="noopener noreferrer">ThreatFox</a> · <a href="https://docs.urlscan.io/apis/urlscan-openapi/search/searchdatasource" target="_blank" rel="noopener noreferrer">urlscan.io</a> · <a href="https://internetdb.shodan.io/docs" target="_blank" rel="noopener noreferrer">Shodan InternetDB</a></footer>
+  </main>
+  <script>
+    const form = document.querySelector('#lookup-form');
+    const targetInput = document.querySelector('#target');
+    const toggle = document.querySelector('#hibp-enabled');
+    const options = document.querySelector('#hibp-options');
+    const vtToggle = document.querySelector('#vt-enabled');
+    const vtOptions = document.querySelector('#vt-options');
+    const abuseToggle = document.querySelector('#abuse-enabled');
+    const abuseOptions = document.querySelector('#abuse-options');
+    const otxToggle = document.querySelector('#otx-enabled');
+    const otxOptions = document.querySelector('#otx-options');
+    const threatfoxToggle = document.querySelector('#threatfox-enabled');
+    const threatfoxOptions = document.querySelector('#threatfox-options');
+    const phoneApiToggle = document.querySelector('#phone-api-enabled');
+    const phoneApiOptions = document.querySelector('#phone-api-options');
+    const urlscanToggle = document.querySelector('#urlscan-enabled');
+    const urlscanOptions = document.querySelector('#urlscan-options');
+    const shodanToggle = document.querySelector('#shodan-enabled');
+    const shodanOptions = document.querySelector('#shodan-options');
+    const statusBox = document.querySelector('#status');
+    const results = document.querySelector('#results');
+    const reportFilter = document.querySelector('#report-filter');
+    const submit = document.querySelector('#submit');
+    const modeButtons = [...document.querySelectorAll('.mode-tab')];
+    let currentMode = 'email';
+    let lastReport = null;
+    const apiKeyFieldIds = ['hibp-key','vt-key','otx-key','threatfox-key','urlscan-key','abuse-key','phone-api-key'];
+    const rememberApiKeys = document.querySelector('#remember-api-keys');
+    function saveApiKeyInTab(id) {
+      if (!rememberApiKeys.checked) return;
+      try { sessionStorage.setItem(`sukax-api-key:${id}`, document.querySelector(`#${id}`).value); }
+      catch { setStatus('Tarayıcı bu sekmede anahtar saklamaya izin vermedi.', true); }
+    }
+    function clearRememberedApiKeys(clearInputs=false) {
+      try {
+        sessionStorage.removeItem('sukax-remember-api-keys');
+        apiKeyFieldIds.forEach(id => sessionStorage.removeItem(`sukax-api-key:${id}`));
+      } catch {}
+      if (clearInputs) apiKeyFieldIds.forEach(id => { document.querySelector(`#${id}`).value = ''; });
+    }
+    try {
+      rememberApiKeys.checked = sessionStorage.getItem('sukax-remember-api-keys') === '1';
+      if (rememberApiKeys.checked) apiKeyFieldIds.forEach(id => { document.querySelector(`#${id}`).value = sessionStorage.getItem(`sukax-api-key:${id}`) || ''; });
+    } catch { rememberApiKeys.checked = false; }
+    rememberApiKeys.addEventListener('change', () => {
+      if (rememberApiKeys.checked) {
+        try {
+          sessionStorage.setItem('sukax-remember-api-keys', '1');
+          apiKeyFieldIds.forEach(saveApiKeyInTab);
+        } catch { rememberApiKeys.checked = false; setStatus('Tarayıcı oturum depolamasına erişilemedi; anahtarlar hatırlanmadı.', true); }
+      } else clearRememberedApiKeys();
+    });
+    apiKeyFieldIds.forEach(id => document.querySelector(`#${id}`).addEventListener('input', () => saveApiKeyInTab(id)));
+    document.querySelector('#clear-api-keys').addEventListener('click', () => {
+      clearRememberedApiKeys(true); rememberApiKeys.checked = false; setStatus('API anahtarları bu sayfadan ve sekme depolamasından temizlendi.', false);
+    });
+
+    function chooseMode(mode) {
+      currentMode = mode;
+      const settings = {
+        email: ['İncelenecek e-posta','ornek@alanadi.com','E-posta alan adının posta, sağlayıcı ve güvenlik kayıtları incelenir. Tam adres yalnızca seçip onaylarsan HIBP\'ye gider.','email',254],
+        domain: ['İncelenecek domain','ornek.com','Domain DNS, RDAP, CT, HackerTarget ve arşiv kaynaklarına gönderilir.','text',253],
+        ip: ['İncelenecek genel IP adresi','8.8.8.8 veya 2001:4860:4860::8888','IP, RDAP ve RIPEstat ağ/ters DNS/BGP kaynaklarına gönderilir. Konum bilgisi yaklaşık olabilir.','text',45],
+        phone: ['İncelenecek telefon numarası','+905551234567','Uluslararası biçimde ve ülke koduyla gir. Yerel ülke kodu analizi çevrimdışı yapılır.','tel',32]
+      }[mode];
+      const intelMode = mode === 'domain' || mode === 'ip' || mode === 'email';
+      modeButtons.forEach(button => {
+        const active = button.dataset.mode === mode;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-selected', String(active));
+      });
+      document.querySelector('#target-label').textContent = settings[0];
+      targetInput.placeholder = settings[1];
+      document.querySelector('#target-hint').textContent = settings[2];
+      targetInput.type = settings[3];
+      targetInput.maxLength = settings[4];
+      targetInput.value = '';
+      document.querySelector('#social-field').hidden = mode !== 'email';
+      document.querySelector('#email-divider').hidden = mode !== 'email';
+      document.querySelector('#hibp-row').hidden = mode !== 'email';
+      options.hidden = mode !== 'email' || !toggle.checked;
+      document.querySelector('#intel-divider').hidden = !intelMode;
+      document.querySelector('#email-domain-sharing').hidden = mode !== 'email';
+      document.querySelector('#vt-row').hidden = !intelMode;
+      vtOptions.hidden = !intelMode || !vtToggle.checked;
+      document.querySelector('#otx-row').hidden = !intelMode;
+      otxOptions.hidden = !intelMode || !otxToggle.checked;
+      document.querySelector('#threatfox-row').hidden = !intelMode;
+      threatfoxOptions.hidden = !intelMode || !threatfoxToggle.checked;
+      document.querySelector('#urlscan-row').hidden = !intelMode;
+      urlscanOptions.hidden = !intelMode || !urlscanToggle.checked;
+      document.querySelector('#abuse-row').hidden = mode !== 'ip';
+      abuseOptions.hidden = mode !== 'ip' || !abuseToggle.checked;
+      document.querySelector('#shodan-row').hidden = mode !== 'ip';
+      shodanOptions.hidden = mode !== 'ip' || !shodanToggle.checked;
+      document.querySelector('#phone-api-row').hidden = mode !== 'phone';
+      phoneApiOptions.hidden = mode !== 'phone' || !phoneApiToggle.checked;
+      results.classList.remove('show');
+      statusBox.className = 'status';
+    }
+    modeButtons.forEach(button => button.addEventListener('click', () => chooseMode(button.dataset.mode)));
+    toggle.addEventListener('change', () => { options.hidden = !toggle.checked || currentMode !== 'email'; });
+    vtToggle.addEventListener('change', () => { vtOptions.hidden = !vtToggle.checked || !(currentMode === 'domain' || currentMode === 'ip' || currentMode === 'email'); });
+    abuseToggle.addEventListener('change', () => { abuseOptions.hidden = !abuseToggle.checked || currentMode !== 'ip'; });
+    otxToggle.addEventListener('change', () => { otxOptions.hidden = !otxToggle.checked || !(currentMode === 'domain' || currentMode === 'ip' || currentMode === 'email'); });
+    threatfoxToggle.addEventListener('change', () => { threatfoxOptions.hidden = !threatfoxToggle.checked || !(currentMode === 'domain' || currentMode === 'ip' || currentMode === 'email'); });
+    urlscanToggle.addEventListener('change', () => { urlscanOptions.hidden = !urlscanToggle.checked || !(currentMode === 'domain' || currentMode === 'ip' || currentMode === 'email'); });
+    shodanToggle.addEventListener('change', () => { shodanOptions.hidden = !shodanToggle.checked || currentMode !== 'ip'; });
+    phoneApiToggle.addEventListener('change', () => { phoneApiOptions.hidden = !phoneApiToggle.checked || currentMode !== 'phone'; });
+
+    reportFilter.addEventListener('input', () => {
+      const term = reportFilter.value.trim().toLowerCase();
+      document.querySelectorAll('#result-grid .result-card').forEach(cardEl => {
+        if (!term) { cardEl.classList.remove('hidden-filter'); return; }
+        const match = cardEl.textContent.toLowerCase().includes(term);
+        cardEl.classList.toggle('hidden-filter', !match);
+      });
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const target = targetInput.value.trim();
+      const rawHandle = currentMode === 'email' ? document.querySelector('#social-handle').value.trim().replace(/^@/, '') : '';
+      if (rawHandle && !/^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$/.test(rawHandle)) {
+        setStatus('Kullanıcı adı 1–60 karakter olmalı; harf, rakam, nokta, alt çizgi ve tire kullan.', true);
+        return;
+      }
+      const checkBreaches = currentMode === 'email' && toggle.checked;
+      const key = document.querySelector('#hibp-key').value.trim();
+      if (checkBreaches && (!key || !document.querySelector('#consent').checked)) {
+        setStatus('İhlal kontrolü için API anahtarı ve açık onay gerekli.', true);
+        return;
+      }
+      const checkVirusTotal = (currentMode === 'domain' || currentMode === 'ip' || currentMode === 'email') && vtToggle.checked;
+      const vtKey = document.querySelector('#vt-key').value.trim();
+      if (checkVirusTotal && (!vtKey || !document.querySelector('#vt-consent').checked)) {
+        setStatus('VirusTotal sorgusu için API anahtarı ve veri paylaşımı onayı gerekli.', true);
+        return;
+      }
+      const checkAbuseIPDB = currentMode === 'ip' && abuseToggle.checked;
+      const abuseKey = document.querySelector('#abuse-key').value.trim();
+      if (checkAbuseIPDB && (!abuseKey || !document.querySelector('#abuse-consent').checked)) {
+        setStatus('AbuseIPDB sorgusu için API anahtarı ve açık onay gerekli.', true);
+        return;
+      }
+      const checkOTX = (currentMode === 'domain' || currentMode === 'ip' || currentMode === 'email') && otxToggle.checked;
+      const otxKey = document.querySelector('#otx-key').value.trim();
+      if (checkOTX && (!otxKey || !document.querySelector('#otx-consent').checked)) {
+        setStatus('OTX sorgusu için API anahtarı ve açık onay gerekli.', true);
+        return;
+      }
+      const checkThreatFox = (currentMode === 'domain' || currentMode === 'ip' || currentMode === 'email') && threatfoxToggle.checked;
+      const threatfoxKey = document.querySelector('#threatfox-key').value.trim();
+      if (checkThreatFox && (!threatfoxKey || !document.querySelector('#threatfox-consent').checked)) {
+        setStatus('ThreatFox sorgusu için Auth-Key ve açık onay gerekli.', true);
+        return;
+      }
+      const checkUrlscan = (currentMode === 'domain' || currentMode === 'ip' || currentMode === 'email') && urlscanToggle.checked;
+      const urlscanKey = document.querySelector('#urlscan-key').value.trim();
+      if (checkUrlscan && !document.querySelector('#urlscan-consent').checked) {
+        setStatus('urlscan.io araması için açık onay gerekli.', true);
+        return;
+      }
+      const checkShodan = currentMode === 'ip' && shodanToggle.checked;
+      if (checkShodan && !document.querySelector('#shodan-consent').checked) {
+        setStatus('Shodan InternetDB sorgusu için açık onay gerekli.', true);
+        return;
+      }
+      const checkPhoneAPI = currentMode === 'phone' && phoneApiToggle.checked;
+      const phoneApiKey = document.querySelector('#phone-api-key').value.trim();
+      if (checkPhoneAPI && (!phoneApiKey || !document.querySelector('#phone-consent').checked)) {
+        setStatus('Telefon metadata sorgusu için API anahtarı ve açık onay gerekli.', true);
+        return;
+      }
+      submit.disabled = true;
+      submit.innerHTML = '<span class="loading"></span>İnceleniyor';
+      results.classList.remove('show');
+      reportFilter.value = '';
+      const activity = {email:'E-posta, sağlayıcı ve alan adı güvenlik kayıtları',domain:'DNS, RDAP, sertifika, alt alan adı ve arşiv kayıtları',ip:'IP, ağ, yönlendirme, BGP ve itibar kayıtları',phone:'Telefon numarası ve ülke kodu bilgileri'}[currentMode];
+      setStatus(`${activity} sorgulanıyor…`, false, true);
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            mode:currentMode, target,
+            check_breaches:checkBreaches, hibp_api_key:checkBreaches ? key : '',
+            check_virustotal:checkVirusTotal, virustotal_api_key:checkVirusTotal ? vtKey : '', virustotal_consent:checkVirusTotal && document.querySelector('#vt-consent').checked,
+            check_abuseipdb:checkAbuseIPDB, abuseipdb_api_key:checkAbuseIPDB ? abuseKey : '', abuseipdb_consent:checkAbuseIPDB && document.querySelector('#abuse-consent').checked,
+            check_otx:checkOTX, otx_api_key:checkOTX ? otxKey : '', otx_consent:checkOTX && document.querySelector('#otx-consent').checked,
+            check_threatfox:checkThreatFox, threatfox_api_key:checkThreatFox ? threatfoxKey : '', threatfox_consent:checkThreatFox && document.querySelector('#threatfox-consent').checked,
+            check_urlscan:checkUrlscan, urlscan_api_key:checkUrlscan ? urlscanKey : '', urlscan_consent:checkUrlscan && document.querySelector('#urlscan-consent').checked,
+            check_shodan_internetdb:checkShodan, shodan_consent:checkShodan && document.querySelector('#shodan-consent').checked,
+            check_phone_api:checkPhoneAPI, phone_api_key:checkPhoneAPI ? phoneApiKey : '', phone_consent:checkPhoneAPI && document.querySelector('#phone-consent').checked
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Analiz tamamlanamadı.');
+        if (rawHandle) data.social_profiles = buildSocialProfiles(rawHandle);
+        lastReport = data;
+        renderReport(data);
+        setStatus('Analiz tamamlandı. Sonuçlar bu oturumda gösteriliyor; otomatik olarak kaydedilmedi.', false);
+        results.classList.add('show');
+        results.scrollIntoView({behavior:'smooth', block:'start'});
+      } catch (error) {
+        const message = location.protocol === 'file:'
+          ? 'Sayfayı dosya olarak açmışsın. Sunucuyu başlatıp (python app.py) açılan adresten devam et.'
+          : (error.message === 'Failed to fetch' ? 'Analiz sunucusuna ulaşılamadı. Sunucunun çalıştığından emin ol.' : error.message);
+        setStatus(message || 'Analiz sırasında hata oluştu.', true);
+      } finally {
+        submit.disabled = false;
+        submit.innerHTML = 'Analiz et <span aria-hidden="true">→</span>';
+      }
+    });
+
+    function setStatus(message, isError, busy=false) {
+      statusBox.className = 'status show' + (isError ? ' error' : '');
+      statusBox.textContent = '';
+      if (busy) { const spinner = document.createElement('span'); spinner.className = 'loading'; statusBox.append(spinner); }
+      statusBox.append(document.createTextNode(message));
+    }
+    function node(tag, cls, text) { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; }
+    function card(title, badge) {
+      const el = node('article','card result-card');
+      const h = node('h3','',title);
+      if (badge) h.append(node('span','mini',badge));
+      el.append(h); return el;
+    }
+    function row(parent, key, value, valueClass='') {
+      const line = node('div','kv'); line.append(node('div','k',key));
+      const content = node('div','v' + (valueClass ? ' ' + valueClass : ''));
+      if (Array.isArray(value)) {
+        if (!value.length) content.textContent = 'Bulunamadı';
+        else value.slice(0, 100).forEach(item => content.append(node('span','pill',String(item))));
+      } else content.textContent = value == null || value === '' ? 'Bulunamadı' : String(value);
+      line.append(content); parent.append(line);
+    }
+    function dateLabel(value) {
+      if (!value) return 'Bulunamadı';
+      const date = new Date(value); return Number.isNaN(date.valueOf()) ? value : new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium'}).format(date);
+    }
+    function unixDate(value) { return value == null ? 'Bulunamadı' : dateLabel(new Date(value * 1000).toISOString()); }
+    function buildSocialProfiles(handle) {
+      const name = encodeURIComponent(handle);
+      return {handle,note:'Bu bağlantılar yalnızca profil sayfasını açar. Uygulama hesabın varlığını doğrulamaz.',platforms:[
+        ['Instagram',`https://www.instagram.com/${name}/`],['X',`https://x.com/${name}`],['TikTok',`https://www.tiktok.com/@${name}`],['Facebook',`https://www.facebook.com/${name}`],['LinkedIn',`https://www.linkedin.com/in/${name}/`],['YouTube',`https://www.youtube.com/@${name}`],['Reddit',`https://www.reddit.com/user/${name}/`],['GitHub',`https://github.com/${name}`],['Twitch',`https://www.twitch.tv/${name}`],['Telegram',`https://t.me/${name}`],['Pinterest',`https://www.pinterest.com/${name}/`],['Bluesky',`https://bsky.app/profile/${name}`]
+      ]};
+    }
+    function renderReport(data) {
+      const grid = document.querySelector('#result-grid'); grid.replaceChildren();
+      const subject = data.mode === 'email' ? data.email : data.mode === 'ip' ? data.ip : data.mode === 'phone' ? data.phone : data.domain;
+      document.querySelector('#report-meta').textContent = `${subject} · ${new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(data.checked_at))}`;
+      if (data.mode === 'ip') { renderIpReport(data, grid); renderSources(data, grid); return; }
+      if (data.mode === 'phone') { renderPhoneReport(data, grid); renderSources(data, grid); return; }
+      renderDomainReport(data, grid);
+      if (data.mode === 'email') {
+        renderBreachReport(data, grid);
+        if (data.social_profiles) renderSocialReport(data.social_profiles, grid);
+      }
+      if (data.dns.errors.length) {
+        const warning = card('Sorgu notu'); row(warning,'DNS',data.dns.errors.join(' '),'warn'); grid.append(warning);
+      }
+      renderSources(data, grid);
+    }
+    function renderSources(data, grid) {
+      const summary = card('Kullanılan açık kaynaklar',`${(data.sources || []).length} KAYNAK`);
+      row(summary,'Kaynaklar',data.sources || []);
+      row(summary,'Not','Kapsam ve güncellik kaynaklara göre değişir; sonuç yokluğu güvenli olduğunu kanıtlamaz.','muted');
+      grid.append(summary);
+    }
+    function renderPhoneReport(data, grid) {
+      const summary = card('Telefon numarası biçimi','E.164');
+      const local = data.format?.local_prefix || {};
+      row(summary,'Uluslararası biçim',data.format.e164,'good');
+      row(summary,'Yerel ülke kodu',local.matched ? `${local.country_prefix} · ${local.country_name} (${local.country_code})` : 'Yerel tabloda eşleşmedi', local.matched ? 'good' : 'muted');
+      if (local.local_hint) row(summary,'Numara yapısı ipucu',local.local_hint,'muted');
+      row(summary,'Yerel kontrol','Numara E.164 uzunluk ve karakter biçimine uyuyor. Bu, hattın aktif veya bir kişiye ait olduğunu doğrulamaz.','muted');
+      grid.append(summary);
+      const report = data.phone_intel;
+      if (!report || report.status === 'skipped') return;
+      const details = card('Telefon numarası metadata bilgisi','ABSTRACT API'); details.classList.add('breach');
+      if (report.status !== 'ok') row(details,'Durum',report.message || 'Metadata alınamadı.','warn');
+      else {
+        row(details,'Kaynağa göre geçerlilik',report.valid === true ? 'Geçerli numara aralığı' : report.valid === false ? 'Geçersiz numara aralığı' : 'Belirtilmedi',report.valid === true ? 'good' : report.valid === false ? 'bad' : 'muted');
+        row(details,'Ülke',[report.country_name,report.country_code,report.country_prefix].filter(Boolean).join(' · '));
+        row(details,'Hat türü',report.line_type);
+        row(details,'Taşıyıcı / operatör',report.carrier);
+        row(details,'Uluslararası biçim',report.international_format);
+        row(details,'Yerel biçim',report.national_format);
+        row(details,'Kapsam notu','Bu API sonucu abone kimliği veya kesin konum değildir; taşıyıcı bilgisi numara taşıma nedeniyle güncel olmayabilir.','muted');
+      }
+      grid.append(details);
+    }
+    function renderDomainReport(data, grid) {
+      const dns = data.dns;
+      if (data.mode === 'email' && data.email_local_analysis) {
+        const mailProfile = card('E-posta ve sağlayıcı profili','MAIL OSINT');
+        const lp = data.email_local_analysis;
+        const prov = lp.provider_profile || {};
+        row(mailProfile,'Adres',data.email,'good');
+        row(mailProfile,'Sağlayıcı',prov.provider || 'Bilinmiyor');
+        row(mailProfile,'Kategori',prov.category || 'Genel');
+        row(mailProfile,'Yerel kısım uzunluğu',`${lp.length} karakter`);
+        row(mailProfile,'Alt adres (+ etiketi)',lp.plus_tag ? `+${lp.plus_tag}` : 'Yok');
+        row(mailProfile,'Biçim ipuçları',lp.patterns?.length ? lp.patterns : ['Standart düz metin']);
+        row(mailProfile,'Not',prov.notes || '','muted');
+        grid.append(mailProfile);
+      }
+
+      const overview = card(data.mode === 'email' ? 'E-posta adresinin alan adı altyapısı' : 'Domain ve DNS kayıtları','DNS');
+      row(overview,'Domain',data.domain);
+      row(overview,'Gelen e-posta sunucuları',dns.mx.map(x => `${x.priority ?? '—'}  ${x.host}`), dns.mx.length ? 'good':'warn');
+      row(overview,'Tüm TXT kayıtları',dns.txt);
+      row(overview,'Gönderici doğrulama kuralı (SPF)',dns.spf, dns.spf.length ? 'good':'warn');
+      const spfDetails = dns.spf_analysis || [];
+      for (const [index, item] of spfDetails.entries()) {
+        row(overview,`SPF #${index + 1} DNS terimleri`,`${item.declared_dns_lookup_count} doğrudan terim: ${(item.declared_dns_lookup_terms || []).join(', ') || 'yok'}`,item.over_ten_term_limit_in_this_record ? 'bad':'muted');
+        if (item.include_targets?.length) row(overview,`SPF #${index + 1} include hedefleri`,item.include_targets);
+        if (item.ip_mechanisms?.length) row(overview,`SPF #${index + 1} IP blokları`,item.ip_mechanisms);
+        if (item.redirect_target) row(overview,`SPF #${index + 1} redirect`,item.redirect_target);
+        if (item.all_qualifier) row(overview,`SPF #${index + 1} sonlandırma`,item.all_qualifier,item.all_qualifier === '-all' ? 'good' : item.all_qualifier === '+all' ? 'bad':'warn');
+      }
+      row(overview,'E-posta taklidi koruması (DMARC)',dns.dmarc, dns.dmarc.length ? 'good':'warn');
+      if (dns.dmarc.length) row(overview,'DMARC politikası',dns.dmarc_policy || 'Kayıtta belirtilmemiş',dns.dmarc_policy === 'reject' ? 'good':'warn');
+      const dmarcTags = dns.dmarc_tags || {};
+      if (Object.keys(dmarcTags).length) row(overview,'DMARC etiketleri',Object.entries(dmarcTags).map(([key,value]) => `${key}=${value}`));
+      const reportAddresses = [dmarcTags.rua ? `rua: ${dmarcTags.rua}` : null,dmarcTags.ruf ? `ruf: ${dmarcTags.ruf}` : null].filter(Boolean);
+      if (reportAddresses.length) row(overview,'DMARC rapor hedefleri',reportAddresses);
+      row(overview,'Sertifika yetki listesi (CAA)',dns.caa);
+      row(overview,'DNS bölgesi yönetim kaydı (SOA)',dns.soa);
+      row(overview,'DNSSEC imza anahtarı (DNSKEY)',dns.dnskey);
+      row(overview,'Üst alan DNSSEC imza kaydı (DS)',dns.ds);
+      row(overview,'DNS takma adları (CNAME)',dns.cname);
+      row(overview,'HTTPS bağlantı ipuçları',dns.https);
+      row(overview,'SRV servis kayıtları',(dns.srv_records || []).map(item => `${item.service}: ${item.records.join(' · ')}`), (dns.srv_records || []).length ? 'good' : 'muted');
+      row(overview,'E-posta TLS kuralı (MTA-STS)',dns.mta_sts || [], (dns.mta_sts || []).length ? 'good':'muted');
+      row(overview,'E-posta TLS raporu (TLS-RPT)',dns.tls_rpt || [], (dns.tls_rpt || []).length ? 'good':'muted');
+      row(overview,'Marka logosu DNS kaydı (BIMI)',dns.bimi || [], (dns.bimi || []).length ? 'good':'muted');
+      const dkimRecords = dns.dkim_common_selectors || [];
+      row(overview,'Bulunan e-posta imzaları (DKIM)',dkimRecords.map(item => `${item.selector}: ${item.records.join(' · ')}`),dkimRecords.length ? 'good':'muted');
+      if (!dkimRecords.length) row(overview,'DKIM notu','Genişletilmiş 25 seçicilik listede kayıt bulunmadı; bu, DKIM kullanılmadığını kanıtlamaz.','muted');
+      const daneRecords = dns.mail_dane_tlsa || [];
+      if (daneRecords.length) row(overview,'Gelen posta sunucusu TLS güven kaydı (DANE/TLSA)',daneRecords.map(item => {
+        const recordText = item.records.length ? `TLS güven kaydı bulundu: ${item.records.join(' · ')}` : 'TLS güven kaydı bulunamadı';
+        const validation = item.dnssec_authenticated === true ? 'DNS yanıtı imzayla doğrulandı' : item.dnssec_authenticated === false ? 'DNS imza doğrulaması yok' : 'DNS doğrulama durumu bilinmiyor';
+        return `${item.mx_host}: ${recordText} · ${validation}`;
+      }),daneRecords.some(item => item.records.length && item.dnssec_authenticated === true) ? 'good':'muted');
+      else row(overview,'Gelen posta sunucusu TLS güven kaydı',dns.mx.length ? 'Kontrol sonucu yok' : 'Gelen posta sunucusu kaydı yok','muted');
+      if (dns.dnssec_checked_answers) row(overview,'DNS imzası doğrulanan kayıtlar',`${dns.dnssec_authenticated_answers}/${dns.dnssec_checked_answers}`,'muted');
+      if (dns.cache) row(overview,'DNS önbelleği',`${dns.cache.hits}/${dns.cache.queries} kayıt önbellekten · ${dns.cache.entries} kayıt bellekte`,'muted');
+      row(overview,'IPv4 / IPv6',[...dns.a,...dns.aaaa]);
+      grid.append(overview);
+
+      const findings = card('Posta ve alan adı bulguları','ÖZET');
+      const observations = [];
+      if (!dns.mx.length) observations.push(['MX kaydı bulunamadı; alan adı e-posta alacak şekilde yapılandırılmamış olabilir.','warn']);
+      else observations.push([`${dns.mx.length} MX kaydı bulundu.`,'good']);
+      if (!dns.spf.length) observations.push(['SPF kaydı bulunamadı. Gönderen sunucuları doğrulama koruması eksik olabilir.','warn']);
+      else if (dns.spf.length > 1) observations.push(['Birden fazla SPF kaydı bulundu; birleştirilmiş tek kayıt gerekebilir.','bad']);
+      else if (/(?:^|\s)\+?all(?:\s|$)/i.test(dns.spf[0])) observations.push(['SPF kaydındaki +all her gönderen sunucuya izin veriyor; yapılandırmayı gözden geçir.','bad']);
+      else observations.push(['SPF kaydı bulundu.','good']);
+      if (!dns.dmarc.length) observations.push(['DMARC kaydı bulunamadı.','warn']);
+      else if (dns.dmarc.length > 1) observations.push(['Birden fazla DMARC kaydı bulundu; yapılandırmayı gözden geçir.','bad']);
+      else if (dns.dmarc_policy === 'none') observations.push(['DMARC politikası p=none; izleme yapar, sahte iletileri karantinaya almaz veya reddetmez.','warn']);
+      else if (dns.dmarc_policy === 'reject') observations.push(['DMARC politikası p=reject.','good']);
+      else if (dns.dmarc_policy === 'quarantine') observations.push(['DMARC politikası p=quarantine.','good']);
+      else observations.push(['DMARC kaydı bulundu; politika değeri okunamadı.','warn']);
+      const rootSpfLookups = dns.spf_analysis?.[0];
+      if (rootSpfLookups?.over_ten_term_limit_in_this_record) observations.push(['Tek SPF kaydında 10’dan fazla DNS sorgusu gerektiren terim var; SPF değerlendirmesi hata verebilir.','bad']);
+      else if (rootSpfLookups?.declared_dns_lookup_count != null) observations.push([`SPF kaydında ${rootSpfLookups.declared_dns_lookup_count} doğrudan DNS terimi sayıldı; include/redirect zincirleri bu sayıya dahil değil.`,'muted']);
+      for (const [message, tone] of observations) {
+        const item = node('div','kv'); item.style.gridTemplateColumns = '16px minmax(0,1fr)';
+        item.append(node('div',tone,tone === 'good' ? '✓' : '•')); item.append(node('div','v',message)); findings.append(item);
+      }
+      grid.append(findings);
+
+      const domain = card('Alan adı kayıtları','RDAP');
+      if (data.rdap.available) {
+        row(domain,'Kayıt kuruluşu',data.rdap.registrar || 'RDAP kaydında yok');
+        row(domain,'Roller',data.rdap.roles || []);
+        row(domain,'Kayıt tarihi',dateLabel(data.rdap.events.registration));
+        row(domain,'Bitiş tarihi',dateLabel(data.rdap.events.expiration));
+        row(domain,'Ad sunucuları',data.rdap.nameservers);
+        row(domain,'Durum',data.rdap.status);
+        row(domain,'DNSSEC',data.rdap.dnssec_signed === true ? 'Etkin' : data.rdap.dnssec_signed === false ? 'Etkin değil' : 'RDAP kaydında yok',data.rdap.dnssec_signed === true ? 'good':'muted');
+      } else row(domain,'Durum',data.rdap.message || 'RDAP kaydı alınamadı','muted');
+      grid.append(domain);
+
+      const ct = data.certificate_transparency;
+      const certificates = card('Sertifika şeffaflığı ve alt alan adları','CT + HT');
+      if (ct.available || ct.combined_count) {
+        row(certificates,'Birleşik benzersiz ad',String(ct.combined_count ?? ct.count),'good');
+        row(certificates,'CT / HackerTarget',`CT: ${ct.count || 0} · HackerTarget: ${ct.hackertarget_count || 0}`,'muted');
+        if ((ct.combined_names || ct.names || []).length) row(certificates,'Keşfedilen adlar',ct.combined_names || ct.names);
+        if (ct.hackertarget_entries?.length) row(certificates,'HT Host → IP örnekleri',ct.hackertarget_entries.slice(0,30).map(e => e.ip ? `${e.host} (${e.ip})` : e.host));
+        if (ct.issuer_counts?.length) row(certificates,'Sertifika otoriteleri',ct.issuer_counts.map(([issuer,count]) => `${issuer} (${count})`));
+        if (ct.summary) {
+          row(certificates,'İncelenen sertifika örneği',String(ct.summary.sampled_certificates));
+          row(certificates,'Wildcard (*. ) girdisi',String(ct.summary.wildcard_entries_seen ?? 0));
+          row(certificates,'Tarih aralığı şu an geçerli',String(ct.summary.within_validity_window_now));
+          row(certificates,'NotAfter tarihi geçmiş',String(ct.summary.expired_by_not_after));
+          row(certificates,'30 gün içinde bitecek',String(ct.summary.expires_within_30_days));
+          row(certificates,'En erken / en geç NotAfter',[dateLabel(ct.summary.earliest_not_after),dateLabel(ct.summary.latest_not_after)].join(' – '));
+          row(certificates,'Yorum sınırı',ct.summary.scope_note,'muted');
+        }
+        if (ct.certificates?.length) {
+          const details = node('details','');
+          details.append(node('summary','hint',`Sertifika metadatası: ilk ${Math.min(30,ct.certificates.length)} kayıt`));
+          for (const cert of ct.certificates.slice(0,30)) {
+            const entry = node('div','breach-item');
+            entry.append(node('div','breach-title',cert.common_name || cert.names[0] || `Sertifika #${cert.id}`));
+            entry.append(node('div','breach-meta',[cert.issuer,cert.not_before && cert.not_after ? `${cert.not_before} – ${cert.not_after}` : null].filter(Boolean).join(' · ')));
+            details.append(entry);
+          }
+          certificates.append(details);
+        }
+        if ((ct.combined_names || ct.names || []).length > 100) row(certificates,'Görünüm notu','Ekranda ilk 100 ad gösteriliyor; JSON raporunda en fazla 500 ad bulunur.','muted');
+      } else row(certificates,'Durum',ct.message || 'CT/alt alan adı kaydı alınamadı.','muted');
+      certificates.classList.add('breach'); grid.append(certificates);
+
+      const archive = data.wayback;
+      const history = card('Wayback web arşivi','TARİHÇE');
+      if (!archive.available) row(history,'Durum',archive.message || 'Arşiv sorgusu yapılamadı.','muted');
+      row(history,'Toplanan yakalama',String(archive.count));
+      row(history,'İlk yakalama',archive.first_seen ? `${archive.first_seen.slice(0,4)}-${archive.first_seen.slice(4,6)}-${archive.first_seen.slice(6,8)}` : 'Bulunamadı');
+      row(history,'Son yakalama',archive.last_seen ? `${archive.last_seen.slice(0,4)}-${archive.last_seen.slice(4,6)}-${archive.last_seen.slice(6,8)}` : 'Bulunamadı');
+      if (archive.mime_summary?.length) row(history,'İçerik türleri (MIME)',archive.mime_summary.map(([m,c]) => `${m} (${c})`));
+      if (archive.records.length) {
+        const list = node('div','data-tags');
+        for (const item of archive.records.slice(0,40)) {
+          const link = node('a','pill',`${item.timestamp.slice(0,8)} · ${item.url}`);
+          link.href = `https://web.archive.org/web/${item.timestamp}/${item.url}`;
+          link.target = '_blank'; link.rel = 'noopener noreferrer'; link.style.color = '#c4f4df'; link.style.textDecoration = 'none';
+          list.append(link);
+        }
+        history.append(list);
+      }
+      if (archive.truncated || archive.records.length > 40) row(history,'Görünüm','İlk 40 URL ekranda; indirilen JSON raporunda en fazla 250 kayıt bulunur.','muted');
+      history.classList.add('breach'); grid.append(history);
+
+      if (data.mode === 'domain' || data.mode === 'email') {
+        renderVirusTotal(data.threat_intel.virustotal, grid, data.mode);
+        renderOTX(data.threat_intel.otx, grid);
+        renderThreatFox(data.threat_intel.threatfox, grid);
+        renderUrlscan(data.historical_intel.urlscan, grid);
+      }
+      if (data.mode === 'domain') {
+        renderEdgeAssessment(data.edge_assessment, grid);
+      }
+    }
+    function renderBreachReport(data, grid) {
+      const check = data.breach_check;
+      const breach = card('Bilinen veri ihlalleri',check.status === 'skipped' ? 'ATLANAN' : 'HIBP');
+      breach.classList.add('breach');
+      if (check.status === 'skipped') row(breach,'Kontrol',check.message,'muted');
+      else if (check.status === 'error') row(breach,'Kontrol',check.message,'warn');
+      else if (!check.breaches.length) breach.append(node('div','empty','HIBP veritabanında bu adres için eşleşme bulunmadı.'));
+      else {
+        row(breach,'Bulunan ihlal',String(check.breaches.length),'bad');
+        for (const item of check.breaches) {
+          const entry = node('div','breach-item'); entry.append(node('div','breach-title',item.title));
+          entry.append(node('div','breach-meta',[item.domain,item.date ? `İhlal tarihi: ${item.date}` : null].filter(Boolean).join(' · ')));
+          const tags = node('div','data-tags'); for (const label of item.data_classes || []) tags.append(node('span','pill',label));
+          entry.append(tags); breach.append(entry);
+        }
+      }
+      grid.append(breach);
+    }
+    function renderSocialReport(profileData, grid) {
+      const social = card(`“${profileData.handle}” için profil kısayolları`,'ELLE İNCELE'); social.classList.add('breach');
+      const note = node('p','hint',profileData.note); note.style.margin = '0 0 12px'; social.append(note);
+      const links = node('div','data-tags');
+      for (const [platform,url] of profileData.platforms) {
+        const link = node('a','pill',platform); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        link.style.color = '#c4f4df'; link.style.textDecoration = 'none'; link.style.padding = '7px 10px'; links.append(link);
+      }
+      social.append(links); grid.append(social);
+    }
+    function renderIpReport(data, grid) {
+      const network = card('IP ve ağ bloğu',`IPv${data.version}`);
+      row(network,'IP adresi',data.ip);
+      row(network,'Yönlendirilen blok',data.route.prefix || 'RIPEstat kaydı bulunamadı');
+      row(network,'Origin ASN',data.route.asns.map(asn => `AS${asn}`));
+      for (const [asn, details] of Object.entries(data.route.asn_details)) row(network,`AS${asn} sahibi`,details.holder || 'Kayıt bulunamadı');
+      for (const [asn, details] of Object.entries(data.route.asn_details)) {
+        if (details.announced != null) row(network,`AS${asn} duyurusu`,details.announced ? 'Görülüyor' : 'Görülmüyor');
+        if (details.block?.desc) row(network,`AS${asn} kayıt açıklaması`,details.block.desc);
+      }
+      if (data.rdap.available) {
+        row(network,'RDAP ağ adı',data.rdap.name);
+        row(network,'Kayıt aralığı',[data.rdap.start_address,data.rdap.end_address].filter(Boolean).join(' – '));
+        row(network,'Ülke / tür',[data.rdap.country,data.rdap.type].filter(Boolean).join(' · '));
+        row(network,'Kayıtlı kuruluşlar',data.rdap.organizations);
+        row(network,'RDAP kayıt tarihleri',[data.rdap.events.registration,data.rdap.events['last changed']].filter(Boolean).map(dateLabel));
+      } else row(network,'RDAP',data.rdap.message || 'Kayıt alınamadı.','muted');
+      grid.append(network);
+
+      const location = card('Yaklaşık ağ konumu','GEO');
+      if (data.geolocation.locations.length) {
+        row(location,'Konum kaydı',data.geolocation.locations.map(item => [item.city,item.country].filter(Boolean).join(', ') || item.country || 'Belirsiz'));
+        row(location,'Koordinatlar',data.geolocation.locations.map(item => item.latitude != null && item.longitude != null ? `${item.latitude}, ${item.longitude}` : 'Koordinat yok'));
+        row(location,'Veri zamanı',dateLabel(data.geolocation.latest_time));
+      } else row(location,'Konum','GeoLite kaydı bulunamadı.','muted');
+      row(location,'Not','Bu ağ konum tahminidir; kişinin fiziksel konumunu göstermez.','muted'); grid.append(location);
+
+      const reverse = card('Ters DNS ve abuse iletişimi','RIPEstat');
+      row(reverse,'PTR hostname',data.reverse_dns.hostname || data.reverse_dns.error || 'PTR kaydı bulunamadı');
+      row(reverse,'Abuse iletişimi',data.abuse_contacts);
+      grid.append(reverse);
+
+      const rpki = card('BGP / RPKI yönlendirme durumu','ROUTE');
+      row(rpki,'RIPEstat prefix',data.route.prefix || 'Duyurulmuş rota bulunamadı');
+      const validations = Object.entries(data.route.rpki).map(([asn, item]) => `AS${asn}: ${item.status || 'durum yok'}`);
+      row(rpki,'RPKI doğrulaması',validations);
+      for (const [asn, item] of Object.entries(data.route.rpki)) if (item.description) row(rpki,`AS${asn} açıklama`,item.description);
+      row(rpki,'Not','BGP/RPKI kayıtları zaman içinde değişebilir.','muted'); grid.append(rpki);
+
+      const lookingGlass = data.route.looking_glass || {};
+      const bgp = card('RIPE RIS eş gözlemleri','SON 24 SAAT'); bgp.classList.add('breach');
+      if (!lookingGlass.available) row(bgp,'Durum',lookingGlass.message || 'BGP gözlem verisi alınamadı.','muted');
+      else {
+        row(bgp,'Rota toplayıcısı',String(lookingGlass.collector_count));
+        row(bgp,'Gözlenen rota örneği',String(lookingGlass.observed_route_count));
+        row(bgp,'Farklı AS yolu',String(lookingGlass.unique_as_paths));
+        row(bgp,'Son veri zamanı',dateLabel(lookingGlass.latest_time));
+        const routeDetails = node('details','');
+        routeDetails.append(node('summary','hint',`Gözlenen AS yolları: ${Math.min(lookingGlass.routes.length,60)} kayıt`));
+        for (const route of (lookingGlass.routes || []).slice(0,60)) {
+          const entry = node('div','breach-item');
+          const path = (route.as_path || []).map(asn => `AS${asn}`).join(' → ') || 'AS yolu yok';
+          entry.append(node('div','breach-title',`${route.prefix || 'Prefix yok'} · ${path}`));
+          const meta = [route.collector ? `RRC${route.collector}` : null,route.location,route.origin_asn ? `Origin AS${String(route.origin_asn).replace(/^AS/i,'')}` : null,route.origin_type ? `Tür ${route.origin_type}` : null,route.last_updated ? `Güncelleme ${dateLabel(route.last_updated)}` : null].filter(Boolean).join(' · ');
+          if (meta) entry.append(node('div','breach-meta',meta));
+          const communities = [...(route.communities || []),...(route.large_communities || []),...(route.extended_communities || [])];
+          if (communities.length) entry.append(node('div','hint',`BGP communities: ${communities.slice(0,15).map(String).join(', ')}`));
+          routeDetails.append(entry);
+        }
+        bgp.append(routeDetails);
+        if (lookingGlass.truncated) row(bgp,'Görünüm sınırı','İlk 60 rota rapora eklendi.','muted');
+      }
+      row(bgp,'Kapsam','RIPE RIS toplayıcılarının son 24 saatte gördüğü kamuya açık BGP yollarıdır; hedef sunucunun iç ağı veya origin IP bilgisi değildir.','muted');
+      grid.append(bgp);
+      renderVirusTotal(data.threat_intel.virustotal, grid, data.mode);
+      renderAbuseIPDB(data.threat_intel.abuseipdb, grid);
+      renderOTX(data.threat_intel.otx, grid);
+      renderThreatFox(data.threat_intel.threatfox, grid);
+      renderUrlscan(data.historical_intel.urlscan, grid);
+      renderShodan(data.network_exposure.shodan_internetdb, grid);
+    }
+    function renderVirusTotal(report, grid, mode) {
+      if (!report || report.status === 'skipped') return;
+      const result = card('VirusTotal topluluk raporu','VT'); result.classList.add('breach');
+      if (report.status !== 'ok') row(result,'Durum',report.message || 'Rapor alınamadı.','warn');
+      else {
+        row(result,'İtibar puanı',report.reputation);
+        row(result,'Son analiz',unixDate(report.last_analysis_date));
+        const stats = Object.entries(report.last_analysis_stats || {}).map(([name,count]) => `${name}: ${count}`);
+        row(result,'Motor sonuçları',stats);
+        row(result,'Kategoriler',Object.values(report.categories || {}).slice(0,25));
+        row(result,'Etiketler',report.tags || []);
+        if (report.as_owner || report.asn || report.network) row(result,'Ağ',[report.as_owner,report.asn ? `AS${report.asn}` : null,report.network,report.country].filter(Boolean).join(' · '));
+        if (report.registrar) row(result,'Kayıt kuruluşu',report.registrar);
+        if (report.creation_date) row(result,'Domain oluşturma',unixDate(report.creation_date));
+        if (report.last_dns_records?.length) row(result,'VT DNS kayıtları',report.last_dns_records.slice(0,35).map(item => `${item.type}: ${item.value}`));
+        if (report.passive_dns?.length) row(result,'Pasif DNS geçmişi',report.passive_dns.slice(0,40).map(item => `${mode === 'domain' ? item.ip_address : item.host_name} · ${unixDate(item.date)}`));
+        if (report.total_votes) row(result,'Topluluk oyları',Object.entries(report.total_votes).map(([name,count]) => `${name}: ${count}`));
+      }
+      grid.append(result);
+    }
+    function renderAbuseIPDB(report, grid) {
+      if (!report || report.status === 'skipped') return;
+      const result = card('AbuseIPDB IP raporu','90 GÜN'); result.classList.add('breach');
+      if (report.status !== 'ok') row(result,'Durum',report.message || 'Rapor alınamadı.','warn');
+      else {
+        row(result,'Abuse confidence',report.abuse_confidence_score == null ? null : `${report.abuse_confidence_score}%`,report.abuse_confidence_score > 0 ? 'warn':'good');
+        row(result,'Rapor adedi',report.total_reports);
+        row(result,'Farklı bildiren',report.distinct_reporters);
+        row(result,'Son bildirim',report.last_reported_at ? dateLabel(report.last_reported_at) : null);
+        row(result,'ISP / domain',[report.isp,report.domain].filter(Boolean).join(' · '));
+        row(result,'Kullanım türü',report.usage_type);
+        row(result,'Host adları',report.hostnames);
+        row(result,'Beyaz liste',report.is_whitelisted === true ? 'Evet' : report.is_whitelisted === false ? 'Hayır' : null);
+      }
+      grid.append(result);
+    }
+    function renderOTX(report, grid) {
+      if (!report || report.status === 'skipped') return;
+      const result = card('AlienVault OTX istihbaratı','OTX'); result.classList.add('breach');
+      if (report.status !== 'ok') row(result,'Durum',report.message || 'Rapor alınamadı.','warn');
+      else {
+        row(result,'Pulse sayısı',report.pulse_count ?? report.pulses?.length ?? 0);
+        row(result,'İtibar',report.reputation);
+        if (report.pulses?.length) {
+          const details = node('details','');
+          details.append(node('summary','hint',`Topluluk pulse kayıtları: ${report.pulses.length}`));
+          for (const pulse of report.pulses.slice(0,25)) {
+            const entry = node('div','breach-item');
+            entry.append(node('div','breach-title',pulse.name || 'İsimsiz pulse'));
+            const meta = [pulse.adversary, pulse.tlp ? `TLP ${pulse.tlp}` : null, pulse.created ? dateLabel(pulse.created) : null].filter(Boolean).join(' · ');
+            if (meta) entry.append(node('div','breach-meta',meta));
+            if (pulse.description) entry.append(node('div','hint',pulse.description.slice(0,500)));
+            const labels = [...(pulse.tags || []), ...(pulse.malware_families || []), ...(pulse.attack_ids || [])].slice(0,25);
+            if (labels.length) { const tags = node('div','data-tags'); for (const label of labels) tags.append(node('span','pill',label)); entry.append(tags); }
+            details.append(entry);
+          }
+          result.append(details);
+        }
+        row(result,'Pasif DNS geçmişi',(report.passive_dns || []).slice(0,40).map(item => `${item.hostname || 'hostname yok'} → ${item.address || 'IP yok'} · ${item.record_type || 'DNS'} · ${item.last || item.first || 'tarih yok'}`));
+        if (!report.pulses?.length && !report.passive_dns?.length) row(result,'Eşleşme','Bu gösterge için OTX pulse veya pasif DNS verisi dönmedi.','muted');
+      }
+      grid.append(result);
+    }
+    function renderThreatFox(report, grid) {
+      if (!report || report.status === 'skipped') return;
+      const result = card('ThreatFox tehdit göstergeleri','IOC'); result.classList.add('breach');
+      if (report.status !== 'ok') row(result,'Durum',report.message || 'Rapor alınamadı.','warn');
+      else if (!report.iocs?.length) row(result,'Eşleşme','ThreatFox sorgusunda eşleşme bulunmadı. Bu, hedefin güvenli olduğunu kanıtlamaz.','muted');
+      else {
+        row(result,'Bulunan IOC',String(report.count ?? report.iocs.length),'warn');
+        for (const item of report.iocs.slice(0,30)) {
+          const entry = node('div','breach-item');
+          entry.append(node('div','breach-title',item.ioc || 'IOC'));
+          const meta = [item.ioc_type, item.threat_type, item.malware, item.confidence != null ? `Güven ${item.confidence}%` : null].filter(Boolean).join(' · ');
+          if (meta) entry.append(node('div','breach-meta',meta));
+          if (item.first_seen || item.last_seen) entry.append(node('div','breach-meta',`İlk: ${item.first_seen || 'bilinmiyor'} · Son: ${item.last_seen || 'bilinmiyor'}`));
+          if (item.tags?.length) { const tags = node('div','data-tags'); for (const label of item.tags.slice(0,20)) tags.append(node('span','pill',label)); entry.append(tags); }
+          result.append(entry);
+        }
+      }
+      grid.append(result);
+    }
+    function renderUrlscan(report, grid) {
+      if (!report || report.status === 'skipped') return;
+      const result = card('urlscan.io geçmiş gözlemleri','ARŞİV'); result.classList.add('breach');
+      if (report.status !== 'ok') row(result,'Durum',report.message || 'Geçmiş kayıt alınamadı.','warn');
+      else {
+        row(result,'Toplam eşleşme',report.total ?? report.scans?.length ?? 0);
+        row(result,'Erişim',report.authenticated ? 'API anahtarlı' : 'Anahtarsız, kota sınırlı','muted');
+        if (report.search_date_limit_days != null) row(result,'Arama penceresi',`Son ${report.search_date_limit_days} günle sınırlı`,'muted');
+        if (!report.scans?.length) row(result,'Sonuç','Bu arama penceresinde kayıt bulunamadı.','muted');
+        for (const scan of (report.scans || []).slice(0,35)) {
+          const entry = node('div','breach-item');
+          const label = scan.title || scan.domain || scan.url || 'Arşivlenmiş web taraması';
+          if (scan.uuid) {
+            const link = node('a','breach-title',label); link.href = `https://urlscan.io/result/${encodeURIComponent(scan.uuid)}/`; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.style.color = '#c4f4df'; entry.append(link);
+          } else entry.append(node('div','breach-title',label));
+          const meta = [scan.time ? dateLabel(scan.time) : null,scan.ip,scan.asn ? `AS${scan.asn}` : null,scan.asn_name,scan.country,scan.http_status ? `HTTP ${scan.http_status}` : null,scan.malicious === true ? 'zararlı olarak işaretlenmiş' : null].filter(Boolean).join(' · ');
+          if (meta) entry.append(node('div','breach-meta',meta));
+          if (scan.url) entry.append(node('div','hint',scan.url));
+          if (scan.categories?.length) { const tags = node('div','data-tags'); for (const tag of scan.categories.slice(0,15)) tags.append(node('span','pill',tag)); entry.append(tags); }
+          result.append(entry);
+        }
+        row(result,'Kapsam notu','Bu kart urlscan.io üzerinde önceden kaydedilmiş sonuçları gösterir; sukaX yeni tarama başlatmaz.','muted');
+      }
+      grid.append(result);
+    }
+    function renderShodan(report, grid) {
+      if (!report || report.status === 'skipped') return;
+      const result = card('Shodan InternetDB geçmiş ağ gözlemleri','SHODAN'); result.classList.add('breach');
+      if (report.status !== 'ok') row(result,'Durum',report.message || 'Kayıt alınamadı.','warn');
+      else if (!report.found) row(result,'Sonuç','Shodan InternetDB içinde eşleşen kayıt bulunamadı. Bu, IP üzerinde hizmet olmadığı veya IP’nin güvenli olduğu anlamına gelmez.','muted');
+      else {
+        row(result,'Gözlemlenen portlar',report.ports || []);
+        row(result,'Host adları',report.hostnames || []);
+        row(result,'Ürün eşleşmeleri (CPE)',report.cpes || []);
+        row(result,'Etiketler',report.tags || []);
+        row(result,'İlişkilendirilmiş CVE kayıtları',report.vulnerabilities || [],report.vulnerabilities?.length ? 'warn' : '');
+        row(result,'Güncellik notu','Shodan veri kümesi haftalık güncellenir; CVE eşleşmeleri doğrulanmış olmayabilir.','muted');
+      }
+      grid.append(result);
+    }
+    function renderEdgeAssessment(report, grid) {
+      if (!report || report.status === 'skipped') return;
+      const result = card('CDN / Cloudflare DNS göstergesi','EDGE');
+      if (report.status !== 'ok') row(result,'Durum',report.message || 'Cloudflare aralıkları kontrol edilemedi.','muted');
+      row(result,'Cloudflare DNS ad sunucuları',report.cloudflare_nameservers || []);
+      if (report.records?.length) row(result,'A/AAAA yanıtı ve IP aralığı',report.records.map(item => `${item.ip}: ${item.cloudflare_range_match ? 'Cloudflare yayımlanmış IP aralığında' : 'Cloudflare IP aralığında değil'}`));
+      if (report.cloudflare_range_matches?.length) {
+        row(result,'Yorum','DNS yanıtı Cloudflare IP aralığıyla eşleşiyor; bu edge adresidir ve origin IP’yi göstermez.','warn');
+      } else if (report.status === 'ok') {
+        row(result,'Yorum','Bu sorguda Cloudflare IP aralığı eşleşmesi görülmedi. Ad sunucusunun Cloudflare olması tek başına web proxy kullanıldığını göstermez.','muted');
+      }
+      row(result,'Sınır','sukaX yalnızca açık DNS yanıtlarını sınıflandırır; gizli origin IP’yi aramaz veya korumayı aşmayı denemez.','muted');
+      grid.append(result);
+    }
+    function buildMarkdownReport(data) {
+      const subject = data.email || data.domain || data.ip || data.phone;
+      const lines = [
+        `# sukaX OSINT Raporu: ${subject}`,
+        `- **Mod:** ${data.mode}`,
+        `- **Tarih (UTC):** ${data.checked_at}`,
+        `- **Kaynaklar:** ${(data.sources || []).join(', ') || 'Yok'}`,
+        ''
+      ];
+      if (data.email_local_analysis) {
+        const lp = data.email_local_analysis;
+        lines.push('## E-posta & Sağlayıcı Özeti');
+        lines.push(`- **Sağlayıcı:** ${lp.provider_profile?.provider || 'Bilinmiyor'}`);
+        lines.push(`- **Uzunluk / Etiket:** ${lp.length} karakter · +etiketi: ${lp.plus_tag || 'Yok'}`);
+        lines.push('');
+      }
+      if (data.dns) {
+        lines.push('## DNS & Güvenlik Kayıtları');
+        lines.push(`- **MX:** ${data.dns.mx?.map(x => `${x.priority ?? '-'} ${x.host}`).join(', ') || 'Yok'}`);
+        lines.push(`- **A / AAAA:** ${[...(data.dns.a || []), ...(data.dns.aaaa || [])].join(', ') || 'Yok'}`);
+        lines.push(`- **SPF:** ${data.dns.spf?.join(' | ') || 'Yok'}`);
+        lines.push(`- **DMARC:** ${data.dns.dmarc?.join(' | ') || 'Yok'}`);
+        lines.push(`- **DKIM (bulunan seçiciler):** ${data.dns.dkim_common_selectors?.map(x => x.selector).join(', ') || 'Yok'}`);
+        lines.push('');
+      }
+      if (data.certificate_transparency?.combined_names?.length) {
+        lines.push(`## Keşfedilen Alt Alan Adları (${data.certificate_transparency.combined_count})`);
+        lines.push(data.certificate_transparency.combined_names.slice(0, 150).map(n => `- ${n}`).join('\n'));
+        lines.push('');
+      }
+      if (data.mode === 'ip') {
+        lines.push('## Ağ ve Yönlendirme');
+        lines.push(`- **Prefix:** ${data.route?.prefix || 'Yok'}`);
+        lines.push(`- **ASN:** ${data.route?.asns?.map(a => `AS${a}`).join(', ') || 'Yok'}`);
+        lines.push(`- **PTR:** ${data.reverse_dns?.hostname || 'Yok'}`);
+        lines.push('');
+      }
+      return lines.join('\n');
+    }
+    function downloadText(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+    document.querySelector('#copy-report').addEventListener('click', async () => {
+      if (!lastReport) return;
+      try { await navigator.clipboard.writeText(JSON.stringify(lastReport,null,2)); setStatus('Rapor JSON olarak panoya kopyalandı.',false); }
+      catch { setStatus('Pano erişimi başarısız. Raporu indirme düğmesini kullan.',true); }
+    });
+    document.querySelector('#download-md').addEventListener('click', () => {
+      if (!lastReport) return;
+      const targetName = lastReport.email || lastReport.domain || lastReport.ip || lastReport.phone;
+      downloadText(buildMarkdownReport(lastReport), `sukaX-${String(targetName).replace(/[^a-zA-Z0-9.-]/g,'_')}-${new Date().toISOString().slice(0,10)}.md`, 'text/markdown;charset=utf-8');
+    });
+    document.querySelector('#download-report').addEventListener('click', () => {
+      if (!lastReport) return;
+      const targetName = lastReport.email || lastReport.domain || lastReport.ip || lastReport.phone;
+      downloadText(JSON.stringify(lastReport,null,2), `sukaX-${String(targetName).replace(/[^a-zA-Z0-9.-]/g,'_')}-${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+    });
+    chooseMode('domain');
+    async function checkServerVersion() {
+      if (location.protocol === 'file:') {
+        setStatus('Bu sayfa dosya olarak açılmış. Sunucuyu başlatıp (python app.py) açılan adresten devam et.', true);
+        return;
+      }
+      try {
+        const response = await fetch('/api/version', {cache:'no-store'});
+        const info = response.ok ? await response.json() : {};
+        if (info.version !== '2.13.0') setStatus('Arayüz ve analiz sunucusunun sürümü farklı. Sunucuyu yeniden başlat.', true);
+      } catch {
+        setStatus('Analiz sunucusuna ulaşılamadı.', true);
+      }
+    }
+    checkServerVersion();
+  </script>
+</body>
+</html>
